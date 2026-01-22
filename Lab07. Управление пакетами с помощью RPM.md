@@ -3,70 +3,6 @@
 
 > Соответствие LPI101: (102.5 Use RPM and YUM package management)
 
-### Вопросы для самопроверки
-
-1. Как с помощью `zypper` отключить репозиторий с названием **repo-extras**? 
-    <details>
-    <summary>Вариант ответа</summary>
-
-    Для изменения параметров репозитория используйте операцию `modifyrepo`, а для его отключения - параметр `-d`: 
-    ```sh
-    zypper modifyrepo -d repo-extras
-    ```
-    
-    </details>
-<br> 
-
-
-2. Если у вас есть файл **.repo**, описывающий новый репозиторий, куда его следует поместить, чтобы он был распознан `dnf`? 
-    <details>
-    <summary>Вариант ответа</summary>
-
-    Файлы **.repo** для DNF следует поместить в то же место, которое используется YUM, внутри **/etc/yum.repos.d/**.
-    
-    </details>
-<br> 
-
-3. Как с помощью `zypper` выяснить, какому пакету принадлежит файл **/usr/sbin/swapon**? 
-    <details>
-    <summary>Вариант ответа</summary>
-
-    Используйте оператор `se` (`search`) и параметр `--provides`: 
-
-    ```sh
-    zypper se --provides /usr/sbin/swapon
-    ```
-    
-    </details>
-<br> 
-
-4.  Как с помощью `zypper` проверить, установлен ли пакет **unzip**? 
-    <details>
-    <summary>Вариант ответа</summary>
-
-    Необходимо выполнить поиск (`se`) по установленным (`-i`) пакетам: 
-
-    ```sh
-    zypper se -i unzip
-    ```
-    
-    </details>
-<br> 
-
-5. 8. Какой командой с помощью `dnf` можно добавить в систему репозиторий, расположенный по адресу https://www.example.url/home:reponame.repo? 
-
-    <details>
-    <summary>Вариант ответа</summary>
-
-    Работа с репозиториями - это "изменение конфигурации", поэтому используйте `config-manager` и параметр `--add_repo`: 
-
-    ```sh
-    dnf config-manager --add_repo https://www.example.url/home:reponame.repo
-    ```
-    
-    </details>
-<br> 
-
 
 ### Практические задания
 
@@ -181,3 +117,69 @@ iso-codes.noarch                                     4.13.0-1.fc38              
     В dnf5 (который является более новой версией dnf, используемой в системах на основе RHEL, таких как Fedora, CentOS, RHEL 9 и т. д.), команда `dnf whatprovides` была заменена на новую команду, которая выполняет ту же функцию, но с изменённым синтаксисом `dnf provides`.
 
     5.3. Уточните у инструктора/преподавателя почему файл есть, а связи с пакетом нет.
+
+---
+
+### Вопросы для самопроверки
+
+1. Как с помощью `zypper` отключить репозиторий с названием **repo-extras**? 
+    <details>
+    <summary>Вариант ответа</summary>
+
+    Для изменения параметров репозитория используйте операцию `modifyrepo`, а для его отключения - параметр `-d`: 
+    ```sh
+    zypper modifyrepo -d repo-extras
+    ```
+    
+    </details>
+<br> 
+
+
+2. Если у вас есть файл **.repo**, описывающий новый репозиторий, куда его следует поместить, чтобы он был распознан `dnf`? 
+    <details>
+    <summary>Вариант ответа</summary>
+
+    Файлы **.repo** для DNF следует поместить в то же место, которое используется YUM, внутри **/etc/yum.repos.d/**.
+    
+    </details>
+<br> 
+
+3. Как с помощью `zypper` выяснить, какому пакету принадлежит файл **/usr/sbin/swapon**? 
+    <details>
+    <summary>Вариант ответа</summary>
+
+    Используйте оператор `se` (`search`) и параметр `--provides`: 
+
+    ```sh
+    zypper se --provides /usr/sbin/swapon
+    ```
+    
+    </details>
+<br> 
+
+4.  Как с помощью `zypper` проверить, установлен ли пакет **unzip**? 
+    <details>
+    <summary>Вариант ответа</summary>
+
+    Необходимо выполнить поиск (`se`) по установленным (`-i`) пакетам: 
+
+    ```sh
+    zypper se -i unzip
+    ```
+    
+    </details>
+<br> 
+
+5. 8. Какой командой с помощью `dnf` можно добавить в систему репозиторий, расположенный по адресу https://www.example.url/home:reponame.repo? 
+
+    <details>
+    <summary>Вариант ответа</summary>
+
+    Работа с репозиториями - это "изменение конфигурации", поэтому используйте `config-manager` и параметр `--add_repo`: 
+
+    ```sh
+    dnf config-manager --add_repo https://www.example.url/home:reponame.repo
+    ```
+    
+    </details>
+<br> 
