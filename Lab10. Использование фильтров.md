@@ -3,391 +3,721 @@
 
 > Соответствие LPI101: (103.2 Process text streams using filters)
 
+---
+## Цель работы
+Изучить команды обработки текстовых данных и потоков, которые являются основными инструментами в повседневной работе Linux-администратора для анализа логов, конфигурационных файлов и системной информации.
+
+---
+
 ### Практические задания
-1. У вас есть ноутбук, и теперь вы хотите установить на него Linux. Руководства нет, и вам пришлось загружать его с USB-накопителя без какой-либо графики. Вы получаете терминальную оболочку и знаете, что для каждого процессора в файле **/proc/cpuinfo** найдется своя строка:
-```console
-processor : 0
-vendor_id : GenuineIntel
-cpu family : 6
-model : 158
-(lines skipped)
-processor : 1
-vendor_id : GenuineIntel
-cpu family : 6
-model : 158
-(more lines skipped)
-```
-1.1 Просмотрите содержимое файла **/proc/cpuinfo**
-```sh
-cat /proc/cpuinfo
-``` 
-
-1.2 С помощью команд `grep` и `wc` узнайте, сколько у вас процессоров. 
-```sh
-cat /proc/cpuinfo | grep processor | wc -l 
-``` 
-и
-```sh
-grep processor /proc/cpuinfo | wc -l
-``` 
-Теперь, когда вы знаете, что есть несколько способов сделать одно и то же, когда следует использовать тот или иной? Это зависит от нескольких факторов, два из которых наиболее важны - производительность и читабельность. Чаще всего для автоматизации задач вы будете использовать команды оболочки внутри сценариев оболочки, и чем больше и сложнее становятся ваши сценарии, тем больше вам нужно заботиться об их быстродействии.
-
-1.3 Сделайте то же самое с помощью `sed` вместо `grep` 
-
-```sh
-sed -n /processor/p /proc/cpuinfo | wc -l 
-```
-Здесь мы использовали `sed` с параметром `-n`, поэтому `sed` не будет печатать ничего, кроме того, что соответствует выражению "processor", как указано в команде "**p**". Как и в случае с `grep`, `wc -l` подсчитает количество строк, а значит, и количество имеющихся процессоров. 
-
-1.4 Сделайте то же самое с помощью только `sed`  
-```sh
-sed -n /processor/p /proc/cpuinfo | sed -n '$='
-``` 
-
-Эта последовательность команд дает результаты, идентичные предыдущему примеру, где вывод `sed` был передан в команду `wc`. Разница заключается в том, что вместо использования команды `wc -l` для подсчета количества строк, снова вызывается `sed` для обеспечения эквивалентной функциональности. И снова мы подавляем вывод `sed` с помощью опции `-n`, за исключением выражения, которое мы явно вызываем, а именно `'$='`. Это выражение указывает sed на соответствие последней строке `$`, а затем на печать номера строки `=`.
 
 ---
 
-2. Изучите локальный файл **/etc/passwd** с помощью команд `grep`, `sed`, `head` и `tail`.
+### 1. Работа с командой wc
 
-2.1 Узнайте какие пользователи имеют доступ к оболочке Bash. Используйте `grep`.
-```sh
-grep ":/bin/bash$" /etc/passwd
-```
-2.2 Улучшите этот ответ, отображая только имя пользователя, использующего Bash shell. 
-```sh
-grep ":/bin/bash$" /etc/passwd | cut -d: -f1
-```
-Имя пользователя является первым полем (параметр `-f1` команды `cut`), а в файле **/etc/passwd** в качестве разделителей используются символы `:` (параметр `-d:` команды `cut`), мы просто передаем вывод команды `grep` в соответствующую команду `cut`.
-
-2.3 В вашей системе есть различные пользователи, которые существуют для работы с определенными программами или для административных целей. Они не имеют доступа к оболочке. Узнайте сколько таких пользователей существует в вашей системе.
-
-Самый простой способ узнать это - распечатать строки для учетных записей, не использующих оболочку Bash shell:
-```sh
-grep -v ":/bin/bash$" /etc/passwd | wc -l
-```
-
-2.4 Узнайте сколько пользователей и групп существует в вашей системе (помните: используйте только файл **/etc/passwd**)
-  
-Первое поле любой строки файла **/etc/passwd** - это имя пользователя, второе - это как правило, символ `x`, указывающий на то, что пароль пользователя здесь не хранится (он зашифрован в файле **/etc/shadow**). Третье - это идентификатор пользователя **UID**, а четвертое - идентификатор группы `GID`. Таким образом уточните количество пользователей:
-```sh
-cut -d: -f3 /etc/passwd | wc -l
-```
-
-В большинстве случаев так и будет. Однако бывают ситуации, когда необходимо задать различных суперпользователей или других специальных типов пользователей, имеющих один и тот же UID (user id). Поэтому, чтобы подстраховаться, мы передадим результат команды `cut` в команду `sort`, а затем подсчитаем количество строк.
-```sh
-cut -d: -f3 /etc/passwd | sort -u | wc -l
-```
-2.5 Теперь узнайте количество групп:
-```sh
-cut -d: -f4 /etc/passwd | sort -u | wc -l
-```
-
-2.6 Перечислите только первую, последнюю и десятую строки файла **/etc/passwd**.
+1.1 Подсчет количества строк в файле логов
+Определите количество строк в системном журнале аутентификации. Используйте команду wc с ключом -l.
 
 ```sh
-sed -n -e '1'p -e '10'p -e '$'p /etc/passwd
+wc -l /var/log/secure
 ```
 
-Помните, что параметр `-n` указывает `sed` не печатать ничего, кроме того, что задано командой `p`. Используемый здесь знак доллара `$` представляет собой регулярное выражение, означающее последнюю строку файла.
+Ожидаемый вывод терминала:
 
+```sh
+[student@lab ~]$ wc -l /var/log/secure
+2847 /var/log/secure
+```
 
+1.2 Подсчет количества слов и символов в файле
+Получите полную статистику по файлу /etc/passwd: количество строк, слов и символов.
+
+```sh
+wc /etc/passwd
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ wc /etc/passwd
+  42  87 2301 /etc/passwd
+```
+
+1.3 Подсчет количества установленных пакетов
+Подсчитайте общее количество установленных пакетов в системе.
+
+```sh
+rpm -qa | wc -l
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ rpm -qa | wc -l
+487
+```
 
 ---
-3. Рассмотрим пример файла **/etc/passwd**. Скопируйте приведенные ниже строки в локальный файл с именем **mypasswd** для данного упражнения. Используйте `nano mypasswd` или `vim mypasswd`
-```json
+
+### 2. Работа с командой sort
+
+2.1 Сортировка списка пользователей
+Отобразите отсортированный по алфавиту список всех пользователей системы из файла /etc/passwd.
+
+```sh
+cut -d: -f1 /etc/passwd | sort
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ cut -d: -f1 /etc/passwd | sort
+adm
+bin
+daemon
+ftp
+games
+halt
+nobody
+operator
+root
+student
+sync
+systemd-network
+```
+
+2.2 Сортировка в обратном порядке
+Выведите список пользователей в обратном алфавитном порядке, используя ключ -r.
+
+```sh
+cut -d: -f1 /etc/passwd | sort -r
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ cut -d: -f1 /etc/passwd | sort -r
+systemd-network
+sync
+student
+root
+operator
+nobody
+halt
+games
+ftp
+daemon
+bin
+adm
+```
+
+2.3 Числовая сортировка по UID
+Отсортируйте пользователей по числовому значению UID (третье поле в /etc/passwd).
+
+```sh
+sort -t: -k3 -n /etc/passwd | head -5
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ sort -t: -k3 -n /etc/passwd | head -5
 root:x:0:0:root:/root:/bin/bash
-daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
-bin:x:2:2:bin:/bin:/usr/sbin/nologin
-sys:x:3:3:sys:/dev:/usr/sbin/nologin
-sync:x:4:65534:sync:/bin:/bin/sync
-nvidia-persistenced:x:121:128:NVIDIA Persistence Daemon,,,:/nonexistent:/sbin/nologin
-libvirt-qemu:x:64055:130:Libvirt Qemu,,,:/var/lib/libvirt:/usr/sbin/nologin
-libvirt-dnsmasq:x:122:133:Libvirt Dnsmasq,,,:/var/lib/libvirt/dnsmasq:/usr/sbin/nologin
-carol:x:1000:2000:Carol Smith,Finance,,,Main Office:/home/carol:/bin/bash
-dave:x:1001:1000:Dave Edwards,Finance,,,Main Office:/home/dave:/bin/ksh
-emma:x:1002:1000:Emma Jones,Finance,,,Main Office:/home/emma:/bin/bash
-frank:x:1003:1000:Frank Cassidy,Finance,,,Main Office:/home/frank:/bin/bash
-grace:x:1004:1000:Grace Kearns,Engineering,,,Main Office:/home/grace:/bin/ksh
-henry:x:1005:1000:Henry Adams,Sales,,,Main Office:/home/henry:/bin/bash
-john:x:1006:1000:John Chapel,Sales,,,Main Office:/home/john:/bin/bash
-```
-
-3.1 Перечислите всех пользователей группы **1000** (используйте `sed` для выбора только соответствующего поля) из вашего **mypasswd**: **GID** - это четвертое поле в файле **/etc/passwd**. Для начала попробуйте следующую команду:
-
-```sh
-sed -n /1000/p mypasswd
-```
-
-В этом случае вы также получите эту строку:
-```json
-carol:x:1000:2000:Carol Smith,Finance,,,Main Office:/home/carol:/bin/bash
-```
-
-3.2 Решение выше - неверно, поскольку Кэрол Смит является членом **GID 2000**, а совпадение произошло из-за **UID**. Однако вы могли заметить, что после **GID** следующее поле начинается с символа верхнего регистра. Для решения этой проблемы используйте регулярное выражение.
-```sh
-sed -n /:1000:[A-Z]/p mypasswd
-```
-Выражение `[A-Z]` будет соответствовать любому одиночному символу верхнего регистра.
-
-3.3 Перечислите только полные имена всех пользователей этой группы (используйте `sed` и `cut`):
-
-Используйте ту же технику, которую вы использовали для решения первой части этого упражнения, и переведите ее в команду `cut`.
-
-```sh
-sed -n /:1000:[A-Z]/p mypasswd | cut -d: -f5
-```
-Вы получите результат:
-```json
-Dave Edwards,Finance,,,Main Office
-Emma Jones,Finance,,,Main Office
-Frank Cassidy,Finance,,,Main Office
-Grace Kearns,Engineering,,,Main Office
-Henry Adams,Sales,,,Main Office
-John Chapel,Sales,,,Main Office
-```
-
-3.4 Обратите внимание, что поля внутри результатов могут быть разделены символом `,`. Поэтому передайтье вывод в другую команду `cut`, используя символ `,` в качестве разделителя.
-
-```sh
-sed -n /:1000:[A-Z]/p mypasswd | cut -d: -f5 | cut -d, -f1
-```
-Вы получите результат:
-```json
-Dave Edwards
-Emma Jones
-Frank Cassidy
-Grace Kearns
-Henry Adams
-John Chapel
+bin:x:1:1:bin:/bin:/sbin/nologin
+daemon:x:2:2:daemon:/sbin:/sbin/nologin
+adm:x:3:4:adm:/var/adm:/sbin/nologin
+lp:x:4:7:lp:/var/spool/lpd:/sbin/nologin
 ```
 
 ---
-4. Еще раз, используя файл **mypasswd** из предыдущих упражнений, разработайте команду,которая будет выбирать одного человека из **Main Office** для победы в лотерее. Используйте команду `sed`, чтобы вывести только строки для Main Office, а затем последовательность команд `cut` для извлечения из этих строк имени каждого пользователя. Далее необходимо произвольно отсортировать эти имена и распечатать только первое имя из списка.
 
-4.1 Сначала изучите, как параметр `-R` управляет выводом команды `sort`. Повторите эту команду несколько раз на своей машине (обратите внимание, что вам нужно заключить `'Main Office'` в одинарные кавычки, чтобы `sed` обработал команду `sort` как одиночную строку):
+### 3. Работа с командой cut
+
+3.1 Извлечение имен пользователей
+Извлеките только первое поле (имена пользователей) из файла /etc/passwd, используя двоеточие как разделитель.
 
 ```sh
-sed -n /'Main Office'/p mypasswd | cut -d: -f5 | cut -d, -f1 | sort -R
+cut -d: -f1 /etc/passwd | head -5
 ```
 
-4.2 Вы получили список, но авм нужна только одна строка. Исправьте свою команду следующим образом:
+Ожидаемый вывод терминала:
 
 ```sh
-sed -n /'Main Office'/p mypasswd | cut -d: -f5 | cut -d, -f1 | sort -R | head -1
+[student@lab ~]$ cut -d: -f1 /etc/passwd | head -5
+root
+bin
+daemon
+adm
+lp
+```
+
+3.2 Извлечение нескольких полей
+Выведите имя пользователя, UID и домашний каталог (поля 1, 3 и 6) из файла /etc/passwd.
+
+```sh
+cut -d: -f1,3,6 /etc/passwd | head -5
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ cut -d: -f1,3,6 /etc/passwd | head -5
+root:0:/root
+bin:1:/bin
+daemon:2:/sbin
+adm:3:/var/adm
+lp:4:/var/spool/lpd
+```
+
+3.3 Извлечение диапазона символов
+Извлеките первые 20 символов из каждой строки файла /etc/os-release.
+
+```sh
+cut -c1-20 /etc/os-release
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ cut -c1-20 /etc/os-release
+NAME="Rocky Linux"
+VERSION="9.7 (Blue O
+ID="rocky"
+ID_LIKE="rhel centos
+VERSION_ID="9.7"
+PLATFORM_ID="platfor
 ```
 
 ---
-5. Узнайте сколько человек работает в сфере финансов, инжиниринга и продаж? (Рассмотрим возможность изучения команды `uniq`).
-   
-5.1 Продолжайте развивать то, что вы узнали из предыдущих упражнений. Выполните следующие задания:
+
+### 4. Работа с командой uniq
+
+4.1 Удаление дубликатов из отсортированного списка
+Создайте файл с повторяющимися строками, отсортируйте его и удалите дубликаты.
 
 ```sh
-sed -n /'Main Office'/p mypasswd
+echo -e "error\nwarning\nerror\ninfo\nwarning\nerror" | sort | uniq
 ```
 
+Ожидаемый вывод терминала:
+
 ```sh
-sed -n /'Main Office'/p mypasswd | cut -d, -f2
+[student@lab ~]$ echo -e "error\nwarning\nerror\ninfo\nwarning\nerror" | sort | uniq
+error
+info
+warning
 ```
 
-5.2 Обратите внимание, что теперь нам не важен символ `:` в качестве разделителя. Нам просто нужно второе поле, когда мы разделяем строки символами `,`.
-```sh
-sed -n /'Main Office'/p mypasswd | cut -d, -f2 | uniq -c
-```
-получаем результат:
-```json
-4 Finance
-1 Engineering
-2 Sales
-```
-Команда `uniq` выводит только уникальные строки (не повторяющиеся), а параметр `-c` указывает команде `uniq` подсчитывать количество повторений одинаковых строк. Здесь есть оговорка: `uniq` будет учитывать только смежные линии. Если это не так, то необходимо использовать команду `sort`.
+4.2 Подсчет количества повторений
+Подсчитайте, сколько раз встречается каждый тип оболочки в системе, используя ключ -c.
 
-5.3 Теперь необходимо подготовить файл CSV (значения, разделенные запятыми), чтобы можно было легко импортировать из файла **mypasswd** из предыдущего примера, файл **names.csv** в LibreOffice. Файл будет иметь следующий формат:
-```json
-First Name,Last Name,Position
-Carol,Smith,Finance
-...
-John,Chapel,Sales
-```
-> Совет: Для достижения желаемых результатов используйте команды `sed`, `cut` и `paste`. Обратите внимание, что запятая `,` будет являться разделителем для этого файла.
-
-Начните с команд `sed` и `cut`, опираясь на то, что мы узнали из предыдущих упражнений. Создайте файл **firstname** с именами наших сотрудников.
 ```sh
-sed -n /'Main Office'/p mypasswd | cut -d: -f5 | cut -d" " -f1 > firstname
+cut -d: -f7 /etc/passwd | sort | uniq -c
 ```
 
-5.4 Создайте файл **lastname**, содержащий фамилии каждого сотрудника.
+Ожидаемый вывод терминала:
+
 ```sh
-sed -n /'Main Office'/p mypasswd | cut -d: -f5 | cut -d" " -f2 | cut -d, -f1 > lastname
+[student@lab ~]$ cut -d: -f7 /etc/passwd | sort | uniq -c
+      2 /bin/bash
+      1 /bin/sync
+     35 /sbin/nologin
+      3 /usr/sbin/nologin
 ```
 
-5.5 Далее определите, в каком отделе работает каждый сотрудник:
+4.3 Вывод только повторяющихся строк
+Найдите процессы, которые запущены более одного раза, анализируя имена процессов.
+
 ```sh
-sed -n /'Main Office'/p mypasswd | cut -d: -f5 | cut -d, -f2 > department
+ps -eo comm | sort | uniq -d
 ```
 
-5.6 Прежде чем приступить к работе над окончательным решением, выполните следующие команды и посмотрите, какие выходные данные они выдают:
-```sh
-cat firstname lastname department
-```
-```sh
-paste firstname lastname department
-```
+Ожидаемый вывод терминала:
 
-5.7 А теперь - окончательное решение:
 ```sh
-paste firstname lastname department | tr '\t' ,
-```
-сохраните вывод в файл:
-```sh
-paste firstname lastname department | tr '\t' , > names.csv
-```
-```sh
-cat names.csv
-```
-Здесь мы используем команду `tr` для перевода `\t`, разделителя табуляции, на символ `,`, когда нужно заменить один символ на другой. 
-
-5.8 Просмотрите man-страницы для команд `tr` и `paste`. Например, мы можем использовать опцию `-d` для разделителя, чтобы сделать предыдущую команду менее сложной:
-```sh
-paste -d, firstname lastname department
-```
-
-5.9 Мы использовали здесь команду `paste`, чтобы познакомить вас с ней. Однако можно было легко выполнить все задачи в одной цепочке команд:
-```sh
-sed -n /'Main Office'/p mypasswd | cut -d: -f5 | cut -d, -f1,2 | tr ' ' , > names.csv
-```
-```sh
-cat names.csv
+[student@lab ~]$ ps -eo comm | sort | uniq -d
+agetty
+kworker/0:1H
+kworker/u4:0
+systemd
 ```
 
 ---
-6. Предположим, что электронная таблица **names.csv**, созданная в предыдущем упражнении, является важным файлом и мы хотим быть уверены, что никто не сможет ее подделать с момента отправки и до момента получения адресатом. Как мы можем обеспечить целостность этого файла с помощью md5sum?
 
-Если заглянуть на man-страницы для `md5sum`, `sha256sum` и `sha512sum`, то можно увидеть, что все они начинаются со следующего текста: “compute and check XXX message digest”. Где "**XXX**" - это алгоритм, который будет использоваться для создания дайджеста сообщения.
+### 5. Работа с командой tr
 
-6.1 В качестве примера мы будем использовать `md5sum`, а в дальнейшем вы сможете попробовать использовать и другие команды.
+5.1 Замена символов в тексте
+Преобразуйте все строчные буквы в прописные в файле /etc/hostname.
+
 ```sh
-md5sum names.csv
-```
-ваша контрольная сумма может отличаться от приведенной в примере
-```console
-61f0251fcab61d9575b1d0cbf0195e25 names.csv
+cat /etc/hostname | tr 'a-z' 'A-Z'
 ```
 
-6.2 Теперь, например, вы можете сделать файл доступным через защищенную службу **ftp** и отправить сгенерированную контрольную сумму с помощью другого защищенного средства связи. Если файл был слегка изменен, то контрольная сумма будет совершенно другой. 
+Ожидаемый вывод терминала:
 
-Чтобы убедиться в этом, отредактируйте файл **names.csv** и замените Jones на James, как показано здесь:
 ```sh
-sed -i.backup s/Jones/James/ names.csv
+[student@lab ~]$ cat /etc/hostname | tr 'a-z' 'A-Z'
+LAB.LOCAL
 ```
-Теперь снова вычислите контрольную сумму - она должна отличаться от полученной на предыдущем шаге
+
+5.2 Удаление символов
+Удалите все двоеточия из вывода информации о пользователе root.
+
 ```sh
-md5sum names.csv
-```
-```console
-f44a0d68cb480466099021bf6d6d2e65 names.csv
+grep "^root" /etc/passwd | tr -d ':'
 ```
 
-6.3 Когда вы предоставляете файлы для загрузки, всегда полезно опубликовать контрольную сумму  (message digest), чтобы люди, скачавшие ваш файл, могли составить новый message digest (контрольную сумму) и сверить его с оригиналом. 
-Просмотрите сайт https://kernel.org, найдите страницу https://mirrors.edge.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc, где можно получить сумму **sha256sum** для всех файлов, доступных для загрузки.
+Ожидаемый вывод терминала:
 
-6.4 Скачайте файл https://mirrors.edge.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc и любой файл из каталога https://mirrors.edge.kernel.org/pub/linux/kernel/v6.x/
-
-6.5 Сравните контрольную сумму скачаного файла с контрольной суммой,  приведенной для этого файла в списке sha256sums.asc
-
-
----
-7. Вы пообещали себе, что будете читать классическую книгу по 100 строк в день, и решили начать с "Моряка и мистика" Германа Мелвилла. Придумайте команду с использованием `split`, которая разделит эту книгу на части по 100 строк в каждой. Для того чтобы получить книгу в формате обычного текста, найдите ее по адресу https://www.gutenberg.org.
-
-7.1 Сначала мы возьмите всю книгу с сайта Project Gutenberg, где можно получить эту и другие книги, находящиеся в открытом доступе.
 ```sh
-wget https://www.gutenberg.org/files/50461/50461-0.txt
+[student@lab ~]$ grep "^root" /etc/passwd | tr -d ':'
+rootx00root/root/bin/bash
 ```
 
-Возможно, потребуется установить `wget`, если он еще не установлен в вашей системе. В качестве альтернативы можно можно использовать `curl`. 
+5.3 Замена повторяющихся пробелов
+Замените все последовательности пробелов на один пробел в выводе команды df.
 
-7.2 Для проверки книги используйте `less`:
 ```sh
-$ less 50461-0.txt
+df -h | tr -s ' '
 ```
 
-7.3 Теперь разобейте книгу на фрагменты по 100 строк в каждом:
+Ожидаемый вывод терминала:
+
 ```sh
-$ split -l 100 -d 50461-0.txt melville
-```
-
-`50461-0.txt` - это файл, который мы будем разделять. `melville` - это префикс для разделяемых файлов. Параметр `-l 100` задает количество строк, а опция `-d` указывает программе `split` на нумерацию файлов (с использованием указанный суффикс). Вы можете использовать `nl` для любого из разделенных файлов (возможно, не для последнего)
-и убедиться, что каждый из них содержит 100 строк.
-
-
----
-8. Модифицируйте результат команды `ls -l` в каталоге **/etc**: используя команду `cut` выведите на экран только имена файлов, выведите на экран  имя файла и владельца файлов? 
-
-8.1 Наряду с командами `ls -l` и `cut` можно использовать команду `tr` для сжатия нескольких пробелов в один пробел, чтобы облегчить форматирование вывода командой `cut`.
-
-Команда `ls` сама по себе выдает только имена файлов. Однако мы можем использовать вывод команды `ls -l` (длинный листинг) для получения более конкретной информации.
-```sh
-ls -l /etc | tr -s ' ' ,
-```
-```
-drwxr-xr-x,3,root,root,4096,out,24,16:58,acpi
--rw-r--r--,1,root,root,3028,dez,17,2018,adduser.conf
--rw-r--r--,1,root,root,10,out,2,17:38,adjtime
-drwxr-xr-x,2,root,root,12288,out,31,09:40,alternatives
--rw-r--r--,1,root,root,401,mai,29,2017,anacrontab
--rw-r--r--,1,root,root,433,out,1,2017,apg.conf
-drwxr-xr-x,6,root,root,4096,dez,17,2018,apm
-drwxr-xr-x,3,root,root,4096,out,24,16:58,apparmor
-drwxr-xr-x,9,root,root,4096,nov,6,20:20,apparmor.d
-```
-Параметр `-s` указывает команде `tr` сжать повторяющиеся пробелы в один экземпляр пробела. Команда `tr` работает с любым типом повторяющегося символа, который вы укажете. Затем мы заменяем пробелы на запятую `,`. 
-
-8.2 В нашем примере замена пробелов не требуется, поэтому просто опустите символ `,`.
-```sh
-ls -l /etc | tr -s ' '
-```
-```
-drwxr-xr-x 3 root root 4096 out 24 16:58 acpi
--rw-r--r-- 1 root root 3028 dez 17 2018 adduser.conf
--rw-r--r-- 1 root root 10 out 2 17:38 adjtime
-drwxr-xr-x 2 root root 12288 out 31 09:40 alternatives
--rw-r--r-- 1 root root 401 mai 29 2017 anacrontab
--rw-r--r-- 1 root root 433 out 1 2017 apg.conf
-drwxr-xr-x 6 root root 4096 dez 17 2018 apm
-drwxr-xr-x 3 root root 4096 out 24 16:58 apparmor
-```
-
-8.3 Если нужны только имена файлов, то выводить нужно только девятое поле:
-```sh
-$ ls -l /etc | tr -s ' ' | cut -d" " -f9
-```
-
-8.4 Для указания имени файла и его владельца нам понадобятся девятое и третье поля:
-```sh
-$ ls -l /etc | tr -s ' ' | cut -d" " -f9,3
-```
-
-8.5 Если нам нужны только имена папок и их владельцы, то выполните следующую команду:
-```sh
-$ ls -l /etc | grep ^d | tr -s ' ' | cut -d" " -f9,3
+[student@lab ~]$ df -h | tr -s ' '
+Filesystem Size Used Avail Use% Mounted on
+devtmpfs 4.0M 0 4.0M 0% /dev
+tmpfs 1.8G 0 1.8G 0% /dev/shm
+tmpfs 724M 9.1M 715M 2% /run
+/dev/vda1 20G 3.2G 17G 16% /
 ```
 
 ---
-9. Это упражнение предполагает, что вы находитесь на реальной машине (не виртуальной). Также необходимо иметь при себе USB-накопитель. 
 
-9.1 Просмотрите страницы руководства по команде `tail` и выясните, как следить за файлом, когда к нему добавляется текст. 
+### 6. Работа с командой tee
 
-9.2 Наблюдая за выводом команды `tail` в файле /var/log/syslog, вставьте USB-накопитель. 
+6.1 Сохранение вывода в файл с одновременным отображением
+Получите информацию о дисковом пространстве и одновременно сохраните её в файл disk_info.txt.
 
-9.3 Запишите полную команду, которую вы бы использовали для получения Product, Manufacturer и общий объем памяти вашего USB-накопителя.
 ```sh
-tail -f /var/log/syslog | grep -i 'product\:\|blocks\|manufacturer'
-```
-```console
-Nov 8 06:01:35 brod-avell kernel: [124954.369361] usb 1-4.3: Product: Cruzer Blade
-Nov 8 06:01:35 brod-avell kernel: [124954.369364] usb 1-4.3: Manufacturer: SanDisk
-Nov 8 06:01:37 brod-avell kernel: [124955.419267] sd 2:0:0:0: [sdc] 61056064 512-byte
-logical blocks: (31.3 GB/29.1 GiB)
+df -h | tee disk_info.txt
 ```
 
-Разумеется, это пример, и результаты могут отличаться в зависимости от производителя USB-накопителя. Обратите внимание, что теперь мы используем параметр `-i` в команде `grep`, так как мы не уверены, что искомые строки находятся в верхнем или нижнем регистре. Мы также использовали параметр `|` в качестве логического `ИЛИ`, поэтому мы ищем строки, содержащие product ИЛИ blocks ИЛИ manufacturer.
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ df -h | tee disk_info.txt
+Filesystem      Size  Used Avail Use% Mounted on
+devtmpfs        4.0M     0  4.0M   0% /dev
+tmpfs           1.8G     0  1.8G   0% /dev/shm
+tmpfs           724M  9.1M  715M   2% /run
+/dev/vda1        20G  3.2G   17G  16% /
+```
+
+6.2 Добавление вывода в существующий файл
+Добавьте информацию о памяти к ранее созданному файлу, используя ключ -a.
+
+```sh
+free -h | tee -a disk_info.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ free -h | tee -a disk_info.txt
+               total        used        free      shared  buff/cache   available
+Mem:           1.8Gi       425Mi       1.1Gi        10Mi       382Mi       1.3Gi
+Swap:          2.0Gi          0B       2.0Gi
+```
+
+6.3 Запись в несколько файлов одновременно
+Сохраните список процессов одновременно в два разных файла.
+
+```sh
+ps aux | tee processes_full.txt processes_backup.txt | wc -l
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ ps aux | tee processes_full.txt processes_backup.txt | wc -l
+127
+```
+
+---
+
+### 7. Работа с командой nl
+
+7.1 Нумерация строк файла
+Пронумеруйте строки файла /etc/hosts для удобного чтения.
+
+```sh
+nl /etc/hosts
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ nl /etc/hosts
+     1	127.0.0.1   localhost localhost.localdomain localhost4
+     2	::1         localhost localhost.localdomain localhost6
+     3	192.168.1.10 lab.local lab
+```
+
+7.2 Нумерация с пользовательским форматом
+Пронумеруйте строки файла /etc/fstab, используя формат с нулями в начале.
+
+```sh
+nl -n rz -w 3 /etc/fstab
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ nl -n rz -w 3 /etc/fstab
+001	#
+002	# /etc/fstab
+003	# Created by anaconda
+004	#
+005	UUID=a1b2c3d4-e5f6  /     xfs     defaults  0 0
+006	UUID=f6e5d4c3-b2a1  /boot xfs     defaults  0 0
+```
+
+---
+
+### 8. Работа с командой xargs
+
+8.1 Поиск и удаление файлов
+Найдите все файлы .tmp в каталоге /tmp и выведите их с помощью xargs (без фактического удаления).
+
+```sh
+find /tmp -name "*.tmp" -type f 2>/dev/null | xargs -r ls -lh
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ find /tmp -name "*.tmp" -type f 2>/dev/null | xargs -r ls -lh
+-rw-r--r--. 1 student student 1.2K Feb  1 10:23 /tmp/test.tmp
+-rw-r--r--. 1 student student  256 Feb  1 09:15 /tmp/cache.tmp
+```
+
+8.2 Параллельное выполнение команд
+Создайте несколько тестовых файлов, используя xargs для параллельного создания.
+
+```sh
+echo -e "file1.txt\nfile2.txt\nfile3.txt" | xargs -n 1 -P 3 touch
+ls -lh file*.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ echo -e "file1.txt\nfile2.txt\nfile3.txt" | xargs -n 1 -P 3 touch
+[student@lab ~]$ ls -lh file*.txt
+-rw-r--r--. 1 student student 0 Feb  2 14:30 file1.txt
+-rw-r--r--. 1 student student 0 Feb  2 14:30 file2.txt
+-rw-r--r--. 1 student student 0 Feb  2 14:30 file3.txt
+```
+
+8.3 Обработка файлов с пробелами в именах
+Найдите файлы конфигурации и безопасно обработайте их имена, даже если они содержат пробелы.
+
+```sh
+find /etc -maxdepth 1 -name "*.conf" -type f 2>/dev/null | xargs -I {} basename {}
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ find /etc -maxdepth 1 -name "*.conf" -type f 2>/dev/null | xargs -I {} basename {}
+resolv.conf
+nsswitch.conf
+host.conf
+rsyslog.conf
+```
+
+---
+
+### 9. Работа с командой sed
+
+9.1 Замена текста в файле
+Замените слово "localhost" на "myserver" в копии файла /etc/hosts (без изменения оригинала).
+
+```sh
+sed 's/localhost/myserver/g' /etc/hosts | head -3
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ sed 's/localhost/myserver/g' /etc/hosts | head -3
+127.0.0.1   myserver myserver.localdomain myserver4
+::1         myserver myserver.localdomain myserver6
+192.168.1.10 lab.local lab
+```
+
+9.2 Удаление строк по шаблону
+Удалите все пустые строки и комментарии из файла конфигурации sshd.
+
+```sh
+sed '/^$/d; /^#/d' /etc/ssh/sshd_config | head -10
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ sed '/^$/d; /^#/d' /etc/ssh/sshd_config | head -10
+Include /etc/ssh/sshd_config.d/*.conf
+PermitRootLogin yes
+AuthorizedKeysFile .ssh/authorized_keys
+PasswordAuthentication yes
+ChallengeResponseAuthentication no
+UsePAM yes
+X11Forwarding yes
+PrintMotd no
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/libexec/openssh/sftp-server
+```
+
+9.3 Вставка текста перед определенной строкой
+Вставьте строку "# Security Settings" перед строкой с PermitRootLogin в конфигурации SSH.
+
+```sh
+sed '/PermitRootLogin/i # Security Settings' /etc/ssh/sshd_config | grep -A1 "Security Settings"
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ sed '/PermitRootLogin/i # Security Settings' /etc/ssh/sshd_config | grep -A1 "Security Settings"
+# Security Settings
+PermitRootLogin yes
+```
+
+9.4 Замена текста только в определенных строках
+Замените "yes" на "no" только в строках, содержащих "PasswordAuthentication".
+
+```sh
+sed '/PasswordAuthentication/s/yes/no/' /etc/ssh/sshd_config | grep PasswordAuthentication
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ sed '/PasswordAuthentication/s/yes/no/' /etc/ssh/sshd_config | grep PasswordAuthentication
+#PasswordAuthentication no
+PasswordAuthentication no
+```
+
+9.5 Вывод только определенного диапазона строк
+Выведите строки с 10 по 15 из файла /etc/passwd.
+
+```sh
+sed -n '10,15p' /etc/passwd
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ sed -n '10,15p' /etc/passwd
+operator:x:11:0:operator:/root:/sbin/nologin
+games:x:12:100:games:/usr/games:/sbin/nologin
+ftp:x:14:50:FTP User:/var/ftp:/sbin/nologin
+nobody:x:65534:65534:Kernel Overflow User:/:/usr/sbin/nologin
+systemd-network:x:192:192:systemd Network Management:/:/usr/sbin/nologin
+dbus:x:81:81:System message bus:/:/sbin/nologin
+```
+
+9.6 Множественные замены с использованием нескольких выражений
+Выполните несколько замен одновременно: замените "root" на "admin" и "/bin/bash" на "/bin/zsh".
+
+```sh
+sed -e 's/root/admin/g' -e 's/\/bin\/bash/\/bin\/zsh/g' /etc/passwd | head -1
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ sed -e 's/root/admin/g' -e 's/\/bin\/bash/\/bin\/zsh/g' /etc/passwd | head -1
+admin:x:0:0:admin:/admin:/bin/zsh
+```
+
+---
+
+### 10. Работа с командой awk
+
+10.1 Вывод конкретных полей из файла
+Выведите имена пользователей и их домашние каталоги из файла /etc/passwd.
+
+```sh
+awk -F: '{print $1, $6}' /etc/passwd | head -5
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ awk -F: '{print $1, $6}' /etc/passwd | head -5
+root /root
+bin /bin
+daemon /sbin
+adm /var/adm
+lp /var/spool/lpd
+```
+
+10.2 Фильтрация строк по условию
+Выведите только пользователей с UID больше 1000.
+
+```sh
+awk -F: '$3 > 1000 {print $1, "UID:", $3}' /etc/passwd
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ awk -F: '$3 > 1000 {print $1, "UID:", $3}' /etc/passwd
+student UID: 1000
+nobody UID: 65534
+```
+
+10.3 Подсчет и суммирование данных
+Подсчитайте общее количество процессов и суммируйте использование памяти.
+
+```sh
+ps aux | awk 'NR>1 {sum+=$4; count++} END {print "Processes:", count, "Avg MEM%:", sum/count}'
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ ps aux | awk 'NR>1 {sum+=$4; count++} END {print "Processes:", count, "Avg MEM%:", sum/count}'
+Processes: 126 Avg MEM%: 0.793651
+```
+
+10.4 Форматированный вывод с использованием printf
+Создайте отформатированную таблицу пользователей с выравниванием столбцов.
+
+```sh
+awk -F: 'BEGIN {printf "%-15s %-10s %-20s\n", "Username", "UID", "Home Directory"} {printf "%-15s %-10s %-20s\n", $1, $3, $6}' /etc/passwd | head -6
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ awk -F: 'BEGIN {printf "%-15s %-10s %-20s\n", "Username", "UID", "Home Directory"} {printf "%-15s %-10s %-20s\n", $1, $3, $6}' /etc/passwd | head -6
+Username        UID        Home Directory      
+root            0          /root               
+bin             1          /bin                
+daemon          2          /sbin               
+adm             3          /var/adm            
+lp              4          /var/spool/lpd
+```
+
+10.5 Анализ логов с подсчетом уникальных IP-адресов
+Проанализируйте файл логов и подсчитайте количество обращений с каждого IP-адреса (создадим тестовый файл).
+
+```sh
+echo -e "192.168.1.1 GET /index.html\n192.168.1.2 POST /login\n192.168.1.1 GET /about\n192.168.1.3 GET /contact\n192.168.1.1 POST /form" > access.log
+awk '{ip[$1]++} END {for (i in ip) print i, ip[i]}' access.log
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ echo -e "192.168.1.1 GET /index.html\n192.168.1.2 POST /login\n192.168.1.1 GET /about\n192.168.1.3 GET /contact\n192.168.1.1 POST /form" > access.log
+[student@lab ~]$ awk '{ip[$1]++} END {for (i in ip) print i, ip[i]}' access.log
+192.168.1.1 3
+192.168.1.2 1
+192.168.1.3 1
+```
+
+10.6 Вычисление использования дискового пространства
+Проанализируйте вывод команды df и выведите файловые системы, использующие более 10% дискового пространства.
+
+```sh
+df -h | awk 'NR>1 {gsub("%","",$5); if ($5 > 10) print $6, "used", $5"%", "of", $2}'
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ df -h | awk 'NR>1 {gsub("%","",$5); if ($5 > 10) print $6, "used", $5"%", "of", $2}'
+/ used 16% of 20G
+```
+
+---
+
+### Практическое задание для самостоятельной работы
+
+Выполните комплексную задачу, используя несколько изученных команд:
+
+**Задача**: Проанализируйте файл /etc/passwd и создайте отчет, который содержит:
+1. Общее количество пользователей
+2. Количество пользователей с shell /bin/bash
+3. Список пользователей с UID > 1000, отсортированный по UID
+4. Сохраните результат в файл report.txt
+
+**Решение**:
+
+```sh
+{
+  echo "=== System Users Report ==="
+  echo ""
+  echo "Total users: $(wc -l < /etc/passwd)"
+  echo "Users with /bin/bash: $(grep '/bin/bash$' /etc/passwd | wc -l)"
+  echo ""
+  echo "Users with UID > 1000:"
+  awk -F: '$3 > 1000 {print $1, $3}' /etc/passwd | sort -k2 -n | nl
+} | tee report.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ {
+>   echo "=== System Users Report ==="
+>   echo ""
+>   echo "Total users: $(wc -l < /etc/passwd)"
+>   echo "Users with /bin/bash: $(grep '/bin/bash$' /etc/passwd | wc -l)"
+>   echo ""
+>   echo "Users with UID > 1000:"
+>   awk -F: '$3 > 1000 {print $1, $3}' /etc/passwd | sort -k2 -n | nl
+> } | tee report.txt
+=== System Users Report ===
+
+Total users: 42
+Users with /bin/bash: 2
+
+Users with UID > 1000:
+     1	student 1000
+     2	nobody 65534
+```
+
+---
+
+### Контрольные вопросы
+
+1. В чем разница между командами `sort` и `uniq`? Почему `uniq` обычно используется после `sort`?
+2. Как с помощью `cut` извлечь несколько полей из файла с разделителем-табуляцией?
+3. Чем отличается `sed` от `awk` при обработке текста?
+4. Для чего используется команда `tee` и чем она отличается от простого перенаправления `>`?
+5. Как с помощью `xargs` обработать файлы, имена которых содержат пробелы?
+6. Приведите пример использования `awk` для подсчета суммы значений в столбце.
+
+---
+
+### Заключение
+
+В данной практической работе вы изучили мощные инструменты для обработки текстовых данных:
+- **wc** — подсчет строк, слов и символов
+- **sort** — сортировка данных
+- **cut** — извлечение полей и символов
+- **uniq** — удаление дубликатов
+- **tr** — замена и удаление символов
+- **tee** — дублирование вывода
+- **nl** — нумерация строк
+- **xargs** — построение и выполнение команд
+- **sed** — потоковый редактор текста
+- **awk** — язык обработки и анализа текста
+
+Эти команды являются основой для автоматизации задач администрирования, анализа логов и обработки конфигурационных файлов. Владение ими значительно повышает эффективность работы Linux-администратора.

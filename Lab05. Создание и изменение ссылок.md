@@ -3,103 +3,512 @@
 
 > Соответствие LPI101: (104.6 Create and change hard and symbolic links)
 
+---
+
+### Цель работы
+Изучить принципы работы с жесткими и символическими ссылками, понять различия между ними и научиться применять их для решения типичных административных задач.
+
 
 ---
 ### Практические задания
-1. В каталоге **/usr/share/doc/vim-common/** находится каталог с именем **docs**. Какой командой можно создать символическую ссылку на него в текущем каталоге?
+---
 
-1.1 `ln -s` - это команда создания символической ссылки. Поскольку необходимо указать полный путь к файлу, на который устанавливается ссылка, команда имеет следующий вид:
+### Подготовка к выполнению работы
+
+Создайте рабочий каталог и тестовые файлы для выполнения практических заданий.
 
 ```sh
-ln -s /usr/share/doc/vim-common/docs/ vim-docs
+mkdir -p ~/lab_links
+cd ~/lab_links
 ```
-1.2 Перейдите в каталог vim-docs и просмотрите его содержимое
+
+Создайте несколько тестовых файлов:
+
 ```sh
-cd vim-docs/
-ls
+echo "This is the original configuration file" > config.txt
+echo "Production database connection string: db.prod.local:5432" > db_config.txt
+dd if=/dev/zero of=largefile.dat bs=1M count=10 2>/dev/null
+echo "#!/bin/bash" > backup_script.sh
+echo "echo 'Running backup...'" >> backup_script.sh
+chmod +x backup_script.sh
 ```
-```console
-arabic.txt    filetype.txt    helphelp.txt  insert.txt    os_mac.txt        pi_paren.txt    russian.txt   tips.txt      usr_10.txt  usr_31.txt   version4.txt
-autocmd.txt   fold.txt        help.txt      intro.txt     os_mint.txt       pi_spec.txt     scroll.txt    todo.txt      usr_11.txt  usr_32.txt   version5.txt
-builtin.txt   ft_ada.txt      howto.txt     map.txt       os_msdos.txt      pi_tar.txt      sign.txt      uganda.txt    usr_12.txt  usr_40.txt   version6.txt
-change.txt    ft_context.txt  if_cscop.txt  mbyte.txt     os_os2.txt        pi_vimball.txt  spell.txt     undo.txt      usr_20.txt  usr_41.txt   version7.txt
-channel.txt   ft_mp.txt       if_lua.txt    message.txt   os_qnx.txt        pi_zip.txt      sponsor.txt   userfunc.txt  usr_21.txt  usr_42.txt   version8.txt
-cmdline.txt   ft_ps1.txt      if_mzsch.txt  mlang.txt     os_risc.txt       popup.txt       starting.txt  usr_01.txt    usr_22.txt  usr_43.txt   version9.txt
-debugger.txt  ft_raku.txt     if_ole.txt    motion.txt    os_unix.txt       print.txt       syntax.txt    usr_02.txt    usr_23.txt  usr_44.txt   vi_diff.txt
-debug.txt     ft_rust.txt     if_perl.txt   netbeans.txt  os_vms.txt        quickfix.txt    tabpage.txt   usr_03.txt    usr_24.txt  usr_45.txt   vim9class.txt
-develop.txt   ft_sql.txt      if_pyth.txt   options.txt   os_win32.txt      quickref.txt    tags          usr_04.txt    usr_25.txt  usr_50.txt   vim9.txt
-diff.txt      gui.txt         if_ruby.txt   os_390.txt    pattern.txt       quotes.txt      tagsrch.txt   usr_05.txt    usr_26.txt  usr_51.txt   visual.txt
-digraph.txt   gui_w32.txt     if_sniff.txt  os_amiga.txt  pi_getscript.txt  recover.txt     terminal.txt  usr_06.txt    usr_27.txt  usr_52.txt   windows.txt
-editing.txt   gui_x11.txt     if_tcl.txt    os_beos.txt   pi_gzip.txt       remote.txt      term.txt      usr_07.txt    usr_28.txt  usr_90.txt   workshop.txt
-eval.txt      hangulin.txt    indent.txt    os_dos.txt    pi_logipat.txt    repeat.txt      testing.txt   usr_08.txt    usr_29.txt  usr_toc.txt
-farsi.txt     hebrew.txt      index.txt     os_haiku.txt  pi_netrw.txt      rileft.txt      textprop.txt  usr_09.txt    usr_30.txt  various.txt
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab ~]$ mkdir -p ~/lab_links
+[student@lab ~]$ cd ~/lab_links
+[student@lab lab_links]$ echo "This is the original configuration file" > config.txt
+[student@lab lab_links]$ echo "Production database connection string: db.prod.local:5432" > db_config.txt
+[student@lab lab_links]$ dd if=/dev/zero of=largefile.dat bs=1M count=10 2>/dev/null
+[student@lab lab_links]$ echo "#!/bin/bash" > backup_script.sh
+[student@lab lab_links]$ echo "echo 'Running backup...'" >> backup_script.sh
+[student@lab lab_links]$ chmod +x backup_script.sh
 ```
 
 ---
-2. Представьте, что в каталоге **~/Documents** имеется файл **clients.txt**, содержащий имена клиентов, и каталог **somedir**. Внутри него находится другой файл с именем **clients.txt** и другими именами. 
 
-2.1 Чтобы воспроизвести эту структуру, выполните следующие команды.
+### 1. Создание и работа с жесткими ссылками
 
-```sh
-cd ~/Documents
-echo "John, Michael, Bob" > clients.txt
-mkdir somedir
-echo "Bill, Luke, Karl" > somedir/clients.txt
-```
+1.1 Создание жесткой ссылки на конфигурационный файл
 
-2.2 Затем создайте ссылку внутри **somedir** с именем **partners.txt**, указывающая на этот файл, с помощью команд:
+В реальной практике администраторы часто создают жесткие ссылки для критически важных конфигурационных файлов, чтобы предотвратить случайную потерю данных. Создайте жесткую ссылку на файл config.txt.
 
 ```sh
-cd somedir/
-ln -s clients.txt partners.txt
+ln config.txt config_backup.txt
 ```
 
-2.3 Итак, проверьте структуру каталогов:
-```sh
-tree ~/Documents
-```
-```console
-Documents
-|-- clients.txt
-`-- somedir
-|-- clients.txt
-`-- partners.txt -> clients.txt
-```
-
-2.4 Теперь переместите файл **partners.txt** из папки **somedir** в папку **~/Documents** и просмотрите его содержимое.
+Ожидаемый вывод терминала:
 
 ```sh
-cd ~/Documents/
-mv somedir/partners.txt .
-less partners.txt
+[student@lab lab_links]$ ln config.txt config_backup.txt
 ```
 
-Ссылка по-прежнему работает.
-Когда ссылка была перемещена из **~/Documents/somedir** в **~/Documents**, она должна была перестать работать, поскольку цель уже не находилась в том же каталоге, что и ссылка. Однако так получилось, что в каталоге **~/Documents** есть файл с именем **clients.txt**, поэтому ссылка будет указывать на этот файл, а не на исходную цель в каталоге **~/somedir**. Чтобы избежать этого, всегда указывайте полный путь к цели при создании символической ссылки.
+1.2 Проверка создания жесткой ссылки
 
+Убедитесь, что жесткая ссылка создана, используя команду ls с ключом -li для отображения номеров inode.
+
+```sh
+ls -li config.txt config_backup.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ ls -li config.txt config_backup.txt
+1234567 -rw-rw-r--. 2 student student 41 Feb 02 10:15 config_backup.txt
+1234567 -rw-rw-r--. 2 student student 41 Feb 02 10:15 config.txt
+```
+
+Обратите внимание: оба файла имеют одинаковый номер inode (1234567) и счетчик жестких ссылок равен 2.
+
+1.3 Проверка целостности данных при удалении оригинала
+
+Удалите оригинальный файл и убедитесь, что данные остаются доступными через жесткую ссылку.
+
+```sh
+rm config.txt
+cat config_backup.txt
+ls -li config_backup.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ rm config.txt
+[student@lab lab_links]$ cat config_backup.txt
+This is the original configuration file
+[student@lab lab_links]$ ls -li config_backup.txt
+1234567 -rw-rw-r--. 1 student student 41 Feb 02 10:15 config_backup.txt
+```
+
+Обратите внимание: счетчик жестких ссылок уменьшился до 1, но данные остались доступными.
 
 ---
-3. Представьте, что в каталоге создан файл **recipes.txt**. В этом же каталоге создается жесткая ссылка на этот файл, называемая **receitas.txt**, и символическая (или мягкая) ссылка на него, называемая **rezepte.txt**.
+
+### 2. Создание и работа с символическими ссылками
+
+2.1 Создание символической ссылки на файл конфигурации базы данных
+
+Символические ссылки часто используются для создания удобных путей к конфигурационным файлам. Создайте символическую ссылку на файл db_config.txt.
+
 ```sh
-touch recipes.txt
-ln recipes.txt receitas.txt
-ln -s receitas.txt rezepte.txt
+ln -s db_config.txt database_config
 ```
 
-3.1 Содержимое каталога должно выглядеть следующим образом:
+Ожидаемый вывод терминала:
+
 ```sh
-ls -lhi
-
-total 160K
-5388833 -rw-r--r-- 4 carol carol 77K jun 17 17:25 receitas.txt
-5388833 -rw-r--r-- 4 carol carol 0K jun 17 17:25 recipes.txt
-5388837 lrwxrwxrwx 1 carol carol 12 jun 17 17:25 rezepte.txt -> receitas.txt
+[student@lab lab_links]$ ln -s db_config.txt database_config
 ```
-Помните, что **receitas.txt**, являясь жесткой ссылкой, указывает на тот же inode, что и **recipes.txt**.
 
-3.2 Удалите файл **receitas.txt** и проверьте Содержимое каталога.
+2.2 Проверка создания символической ссылки
 
-Мягкая ссылка **rezepte.txt** перестанет работать. Это связано с тем, что программные ссылки указывают на имена, а не на inode, и имя **receitas.txt** больше не существует, даже если данные все еще находятся на диске под именем **recipes.txt**.
+Проверьте, что символическая ссылка создана корректно, используя команду ls с ключом -l.
+
+```sh
+ls -l database_config
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ ls -l database_config
+lrwxrwxrwx. 1 student student 13 Feb 02 10:20 database_config -> db_config.txt
+```
+
+Обратите внимание на первый символ 'l' (link) и стрелку, указывающую на целевой файл.
+
+2.3 Чтение содержимого через символическую ссылку
+
+Убедитесь, что содержимое файла доступно через символическую ссылку.
+
+```sh
+cat database_config
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ cat database_config
+Production database connection string: db.prod.local:5432
+```
+
+---
+
+### 3. Практический сценарий — организация структуры логов
+
+3.1 Подготовка структуры каталогов для логов
+
+Администраторы часто используют символические ссылки для организации логов. Создайте структуру каталогов для хранения логов разных приложений.
+
+```sh
+mkdir -p ~/logs/app1 ~/logs/app2 ~/current_logs
+echo "App1 log entry: System started" > ~/logs/app1/app.log
+echo "App2 log entry: Database connected" > ~/logs/app2/app.log
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ mkdir -p ~/logs/app1 ~/logs/app2 ~/current_logs
+[student@lab lab_links]$ echo "App1 log entry: System started" > ~/logs/app1/app.log
+[student@lab lab_links]$ echo "App2 log entry: Database connected" > ~/logs/app2/app.log
+```
+
+3.2 Создание символических ссылок на текущие логи
+
+Создайте символические ссылки в каталоге current_logs для быстрого доступа к актуальным логам всех приложений.
+
+```sh
+ln -s ~/logs/app1/app.log ~/current_logs/app1_current.log
+ln -s ~/logs/app2/app.log ~/current_logs/app2_current.log
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ ln -s ~/logs/app1/app.log ~/current_logs/app1_current.log
+[student@lab lab_links]$ ln -s ~/logs/app2/app.log ~/current_logs/app2_current.log
+```
+
+3.3 Проверка работы структуры логов
+
+Проверьте, что все логи доступны из одного каталога через символические ссылки.
+
+```sh
+ls -l ~/current_logs/
+cat ~/current_logs/app1_current.log
+cat ~/current_logs/app2_current.log
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ ls -l ~/current_logs/
+total 0
+lrwxrwxrwx. 1 student student 29 Feb 02 10:25 app1_current.log -> /home/student/logs/app1/app.log
+lrwxrwxrwx. 1 student student 29 Feb 02 10:25 app2_current.log -> /home/student/logs/app2/app.log
+[student@lab lab_links]$ cat ~/current_logs/app1_current.log
+App1 log entry: System started
+[student@lab lab_links]$ cat ~/current_logs/app2_current.log
+App2 log entry: Database connected
+```
+
+---
+
+### 4. Практический сценарий — управление версиями конфигурации
+
+4.1 Создание версионированных конфигурационных файлов
+
+Администраторы используют символические ссылки для управления версиями конфигураций. Создайте несколько версий конфигурационного файла веб-сервера.
+
+```sh
+mkdir -p ~/web_configs
+echo "ServerName: prod-v1.local" > ~/web_configs/nginx_v1.conf
+echo "Port: 80" >> ~/web_configs/nginx_v1.conf
+echo "ServerName: prod-v2.local" > ~/web_configs/nginx_v2.conf
+echo "Port: 8080" >> ~/web_configs/nginx_v2.conf
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ mkdir -p ~/web_configs
+[student@lab lab_links]$ echo "ServerName: prod-v1.local" > ~/web_configs/nginx_v1.conf
+[student@lab lab_links]$ echo "Port: 80" >> ~/web_configs/nginx_v1.conf
+[student@lab lab_links]$ echo "ServerName: prod-v2.local" > ~/web_configs/nginx_v2.conf
+[student@lab lab_links]$ echo "Port: 8080" >> ~/web_configs/nginx_v2.conf
+```
+
+4.2 Создание символической ссылки на активную конфигурацию
+
+Создайте символическую ссылку nginx.conf, указывающую на текущую активную версию конфигурации.
+
+```sh
+ln -s ~/web_configs/nginx_v1.conf ~/web_configs/nginx.conf
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ ln -s ~/web_configs/nginx_v1.conf ~/web_configs/nginx.conf
+```
+
+4.3 Переключение между версиями конфигурации
+
+Смоделируйте обновление конфигурации, переключив символическую ссылку на новую версию.
+
+```sh
+cat ~/web_configs/nginx.conf
+rm ~/web_configs/nginx.conf
+ln -s ~/web_configs/nginx_v2.conf ~/web_configs/nginx.conf
+cat ~/web_configs/nginx.conf
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ cat ~/web_configs/nginx.conf
+ServerName: prod-v1.local
+Port: 80
+[student@lab lab_links]$ rm ~/web_configs/nginx.conf
+[student@lab lab_links]$ ln -s ~/web_configs/nginx_v2.conf ~/web_configs/nginx.conf
+[student@lab lab_links]$ cat ~/web_configs/nginx.conf
+ServerName: prod-v2.local
+Port: 8080
+```
+
+---
+
+### 5. Работа с системными файлами
+
+5.1 Создание символической ссылки на системный лог-файл
+
+Создайте символическую ссылку на системный файл логов для удобного мониторинга (требуются права на чтение).
+
+```sh
+ln -s /var/log/messages ~/system_messages.log
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ ln -s /var/log/messages ~/system_messages.log
+```
+
+5.2 Чтение системных логов через символическую ссылку
+
+Просмотрите последние строки системного лога через созданную символическую ссылку.
+
+```sh
+tail -n 5 ~/system_messages.log
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ tail -n 5 ~/system_messages.log
+Feb  2 09:15:23 lab systemd[1]: Started Session 42 of user student.
+Feb  2 09:20:45 lab systemd[1]: Stopping User Manager for UID 1000...
+Feb  2 09:21:03 lab kernel: CPU0: Package temperature above threshold
+Feb  2 09:25:17 lab NetworkManager[845]: <info> device (eth0): state change: activated
+Feb  2 09:30:42 lab sshd[2341]: Accepted password for student from 192.168.1.100
+```
+
+5.3 Создание ссылки на каталог с конфигурацией
+
+Создайте символическую ссылку на системный каталог с конфигурационными файлами для быстрого доступа.
+
+```sh
+ln -s /etc ~/etc_link
+ls -ld ~/etc_link
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ ln -s /etc ~/etc_link
+[student@lab lab_links]$ ls -ld ~/etc_link
+lrwxrwxrwx. 1 student student 4 Feb 02 10:35 /home/student/etc_link -> /etc
+```
+
+---
+
+### 6. Обнаружение и исправление битых символических ссылок
+
+6.1 Создание символической ссылки и удаление целевого файла
+
+Создайте ситуацию с "битой" ссылкой, удалив файл, на который указывает символическая ссылка.
+
+```sh
+echo "Temporary file" > temp_file.txt
+ln -s temp_file.txt temp_link
+ls -l temp_link
+rm temp_file.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ echo "Temporary file" > temp_file.txt
+[student@lab lab_links]$ ln -s temp_file.txt temp_link
+[student@lab lab_links]$ ls -l temp_link
+lrwxrwxrwx. 1 student student 13 Feb 02 10:40 temp_link -> temp_file.txt
+[student@lab lab_links]$ rm temp_file.txt
+```
+
+6.2 Обнаружение битой символической ссылки
+
+Попробуйте прочитать содержимое через битую ссылку и проверьте её статус.
+
+```sh
+cat temp_link
+ls -l temp_link
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ cat temp_link
+cat: temp_link: No such file or directory
+[student@lab lab_links]$ ls -l temp_link
+lrwxrwxrwx. 1 student student 13 Feb 02 10:40 temp_link -> temp_file.txt
+```
+
+Обратите внимание: символическая ссылка существует, но указывает на несуществующий файл.
+
+6.3 Поиск всех битых символических ссылок в каталоге
+
+Используйте команду find для поиска всех битых символических ссылок в текущем каталоге.
+
+```sh
+find ~/lab_links -type l -xtype l
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ find ~/lab_links -type l -xtype l
+/home/student/lab_links/temp_link
+```
+
+---
+
+### 7. Сравнение поведения жестких и символических ссылок
+
+7.1 Создание файла с обоими типами ссылок
+
+Создайте один файл и два типа ссылок на него для сравнения.
+
+```sh
+echo "Important data" > original.txt
+ln original.txt hard_link.txt
+ln -s original.txt soft_link.txt
+ls -li original.txt hard_link.txt soft_link.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ echo "Important data" > original.txt
+[student@lab lab_links]$ ln original.txt hard_link.txt
+[student@lab lab_links]$ ln -s original.txt soft_link.txt
+[student@lab lab_links]$ ls -li original.txt hard_link.txt soft_link.txt
+2345678 -rw-rw-r--. 2 student student 15 Feb 02 10:45 hard_link.txt
+2345678 -rw-rw-r--. 2 student student 15 Feb 02 10:45 original.txt
+2345679 lrwxrwxrwx. 1 student student 12 Feb 02 10:45 soft_link.txt -> original.txt
+```
+
+7.2 Удаление оригинального файла и проверка ссылок
+
+Удалите оригинальный файл и проверьте доступность данных через оба типа ссылок.
+
+```sh
+rm original.txt
+cat hard_link.txt
+cat soft_link.txt
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ rm original.txt
+[student@lab lab_links]$ cat hard_link.txt
+Important data
+[student@lab lab_links]$ cat soft_link.txt
+cat: soft_link.txt: No such file or directory
+```
+
+7.3 Проверка размера и использования дискового пространства
+
+Создайте большой файл и сравните использование места жесткой и символической ссылками.
+
+```sh
+dd if=/dev/zero of=bigfile.dat bs=1M count=50 2>/dev/null
+ln bigfile.dat bigfile_hard.dat
+ln -s bigfile.dat bigfile_soft.dat
+ls -lh bigfile.dat bigfile_hard.dat bigfile_soft.dat
+du -sh bigfile.dat bigfile_hard.dat bigfile_soft.dat
+```
+
+Ожидаемый вывод терминала:
+
+```sh
+[student@lab lab_links]$ dd if=/dev/zero of=bigfile.dat bs=1M count=50 2>/dev/null
+[student@lab lab_links]$ ln bigfile.dat bigfile_hard.dat
+[student@lab lab_links]$ ln -s bigfile.dat bigfile_soft.dat
+[student@lab lab_links]$ ls -lh bigfile.dat bigfile_hard.dat bigfile_soft.dat
+-rw-rw-r--. 2 student student 50M Feb 02 10:50 bigfile.dat
+-rw-rw-r--. 2 student student 50M Feb 02 10:50 bigfile_hard.dat
+lrwxrwxrwx. 1 student student  11 Feb 02 10:50 bigfile_soft.dat -> bigfile.dat
+[student@lab lab_links]$ du -sh bigfile.dat bigfile_hard.dat bigfile_soft.dat
+50M	bigfile.dat
+0	bigfile_hard.dat
+0	bigfile_soft.dat
+```
+
+Обратите внимание: жесткая ссылка не занимает дополнительного места, так как указывает на те же блоки данных.
+
+---
+
+### Контрольные вопросы
+
+1. В чем основное различие между жесткими и символическими ссылками?
+2. Почему нельзя создать жесткую ссылку на каталог?
+3. Что произойдет с жесткой ссылкой, если удалить оригинальный файл?
+4. Что произойдет с символической ссылкой, если удалить оригинальный файл?
+5. Можно ли создать символическую ссылку на файл, находящийся на другой файловой системе?
+6. Как найти все файлы с одинаковым inode (все жесткие ссылки на один файл)?
+7. В каких практических случаях лучше использовать жесткие ссылки, а в каких — символические?
+
+---
+
+### Практические рекомендации для администраторов
+
+**Используйте жесткие ссылки когда:**
+- Необходимо защитить критические данные от случайного удаления
+- Нужно создать резервную копию файла без дублирования данных на диске
+- Работаете в пределах одной файловой системы
+
+**Используйте символические ссылки когда:**
+- Необходимо создать ссылку на каталог
+- Нужно связать файлы между разными файловыми системами
+- Требуется гибкое управление версиями конфигурации
+- Важна визуальная индикация того, что это ссылка, а не оригинальный файл
+
+---
+
+### Заключение
+
+В данной практической работе вы изучили:
+- Создание жестких ссылок с помощью команды `ln`
+- Создание символических ссылок с помощью команды `ln -s`
+- Различия в поведении жестких и символических ссылок
+- Практические сценарии использования ссылок в работе системного администратора
+- Методы обнаружения и исправления битых символических ссылок
+
+Понимание работы с ссылками является важной частью администрирования Linux-систем и позволяет эффективно организовывать файловую структуру, управлять конфигурациями и оптимизировать использование дискового пространства.
 
 ---
 ### Вопросы для самопроверки

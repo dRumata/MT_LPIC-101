@@ -3,593 +3,529 @@
 
 > Соответствие LPI101: (103.7 Search text files using regular expressions)
 
-
-
-
 ---
 ### Практические задания
 
-1. Практическое применение утилиты sed.
 
-1.1. Если у вас нет локальной копии лицензии BSD, создайте ее самостоятельно с помощью этой команды:
-
-```
-cat << 'EOF' > BSD
-Copyright (c) The Regents of the University of California.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-1. Redistributions of source code must retain the above copyright
-   notice, this list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright
-   notice, this list of conditions and the following disclaimer in the
-   documentation and/or other materials provided with the distribution.
-3. Neither the name of the University nor the names of its contributors
-   may be used to endorse or promote products derived from this software
-   without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
-OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
-HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
-LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
-OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
-SUCH DAMAGE.
-EOF
-```
-
-1.2. Используйте **sed** для просмотра содержимого файла лицензии **BSD**. По умолчанию **sed** отправляет свои результаты на экран:
-
-```bash
-sed '' BSD
-```
-
-На экране отобразится лицензия BSD:
-
-```console
-Copyright (c) The Regents of the University of California.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-1. Redistributions of source code must retain the above copyright
-    notice, this list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in the
-    documentation and/or other materials provided with the distribution.
-...
-...
-```
-
-1.3. **sed** может использовать стандартный ввод, а не файл. Передайте выходные данные команды **cat** в sed, чтобы получить тот же результат:
-
-```bash
-cat BSD | sed ''
-```
-
-Вывод файла:
-
-```console
-Copyright (c) The Regents of the University of California.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-1. Redistributions of source code must retain the above copyright
-    notice, this list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in the
-    documentation and/or other materials provided with the distribution.
-. . .
-. . .
-```
-
-1.4. Явная команда печати в **sed** доступна при использовании символа **p** в одинарных кавычках.
-
-```bash
-sed 'p' BSD
-```
-
-Вы увидите, что каждая строка файла **BSD** напечатана дважды:
-
-```console
-Copyright (c) The Regents of the University of California.
-Copyright (c) The Regents of the University of California.
-All rights reserved.
-All rights reserved.
-
-
-Redistribution and use in source and binary forms, with or without
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-modification, are permitted provided that the following conditions
-are met:
-are met:
-. . .
-. . .
-```
-
-1.5. Вы можете очистить результаты, передав параметр **-n** в **sed**, который отключает автоматическую печать:
-
-```bash
-sed -n 'p' BSD
-```
-
-Вы увидите:
-
-```console
-Copyright (c) The Regents of the University of California.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-1. Redistributions of source code must retain the above copyright
-    notice, this list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in the
-    documentation and/or other materials provided with the distribution.
-. . .
-. . .
-```
-
-1.6. Адреса позволяют вам ориентироваться на определенные части текстового потока. Вы можете указать конкретную строку или даже диапазон строк. Давайте попросим **sed** напечатать **первую строку файла**. Выполните следующую команду:
-
-```bash
-sed -n '1p' BSD
-```
-
-Вы увидите:
-
-```console
-Copyright (c) The Regents of the University of California.
-```
-
-1.7. Поместив цифру **1** перед командой печати, вы указали sed номер строки, с которой нужно работать. Вы можете так же легко напечатать пять строк (не забудьте “**-n**”):
-
-```bash
-sed -n '1,5p' BSD
-```
-
-Вы увидите:
-
-```console
-Copyright (c) The Regents of the University of California.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-```
-
-1.8. Вы могли бы указать это по-другому, указав первый адрес, а затем используя смещение, чтобы указать sed, сколько **дополнительных линий** необходимо пройти, например так:
-
-```
-sed -n '1,+4p' BSD
-```
-
-1.9. Если вы хотите печатать **каждую вторую строку**, укажите **интервал** после символа **~**. Следующая команда выводит все остальные строки в файле BSD, начиная со строки 1:
-
-```
-sed -n '1~2p' BSD
-```
-
-Вы увидите:
-
-```console
-Copyright (c) The Regents of the University of California.
-
-modification, are permitted provided that the following conditions
-1. Redistributions of source code must retain the above copyright
-2. Redistributions in binary form must reproduce the above copyright
-    documentation and/or other materials provided with the distribution.
-    may be used to endorse or promote products derived from this software
-
-8><-----------------------------------
-```
-
-1.10. Вы можете выполнить **удаление текста** там, где вы ранее указывали печать текста, изменив команду **p** на команду **d**.
-sed напечатает все, что не было удалено.
-
-```bash
-sed '1~2d' BSD
-```
-
-Вы увидите:
-
-```console
-All rights reserved.
-Redistribution and use in source and binary forms, with or without
-are met:
-    notice, this list of conditions and the following disclaimer.
-    notice, this list of conditions and the following disclaimer in the
-1. Neither the name of the University nor the names of its contributors
-    without specific prior written permission.
-. . .
-. . .
-```
-
-1.11.  Для **сохранения правок** перенаправим стандартный вывод в файл, подобный этому:
-
-```bash
-sed '1~2d' BSD > everyother.txt
-```
-
-1.12. Теперь **откройте файл** с помощью **cat**:
-
-```bash
-cat everyother.txt
-```
-
-1.13. Использование переключателя **-i** приведет к **перезаписи исходного файла**, поэтому вам следует использовать это с осторожностью. Отредактируйте **everyother.txt** файл, который вы только что создали. Давайте еще больше уменьшим размер файла, снова удалив все остальные строки:
-
-```bash
-sed -i '1~2d' everyother.txt
-```
-
-1.14. Чтобы создать **резервную копию файла** перед редактированием, добавьте расширение резервной копии **.bak** непосредственно после параметра “**-i**”:
-
-```bash
-sed -i.bak '1~2d' everyother.txt
-```
-
-1.15. **s** - это команда-заменитель. Три косых черты `/` используются для разделения различных текстовых полей. Вы можете использовать другие символы для разграничения полей, если это будет более полезно. Выполните следующую команду, чтобы напечатать URL-адрес с помощью echo и изменить его с помощью sed, используя символ подчеркивания **`_`** в качестве разделителя:
-
-```bash
-echo "http://www.example.com/index.html" | sed 's_com/index_org/home_'
-```
-
-Это заменяет **`com/index`** на **`org/home`**. На выходе отображается измененный URL-адрес:
-
-Вы увидите:
-
-```console
-http://www.example.org/home.html
-```
-
-Не забудьте последний разделитель, иначе sed выдаст ошибку. Если вы выполнили эту команду:
-
-```bash
-echo "http://www.example.com/index.html" | sed 's_com/index_org/home'
-```
-
-Вы увидите:
-
-```console
-sed: -e expression #1, char 20: unterminated `s' command
-```
-
-1.16. Создайте новый файл, чтобы попрактиковаться в некоторых заменах. Выполните следующую команду, чтобы создать новый текстовый файл с именем **song.txt**:
-
-```bash
-echo "this is the song that never ends
-yes, it goes on and on, my friend
-some people started singing it
-not knowing what it was
-and they'll continue singing it forever
-just because..." > song.txt
-```
-
-1.17.  Выполните по-очереди три следующие комманды и сравните результаты:
-
-```bash
-sed 's/on/forward/' song.txt
-```
-
-```bash
-sed 's/on/forward/g' song.txt
-```
-
-```bash
-sed 's/on/forward/2' song.txt
-```
-
-1.18. Затем вы можете передать параметр **p** команде **substitute** для печати строк, в которых произошла замена.
-
-```bash
-sed -n 's/on/forward/2p' song.txt
-```
-
-1.19. Замена и ссылка на совпадение текстов: подстановочное выражение соответствует от начала строки до последнего экземпляр **`at`**. Выполните следующую комманду:
-
-```bash
-sed 's/^.*at/REPLACED/' song.txt
-```
-
-1.20. Вы можете использовать символ `&` для представления соответствующего текста в строке замены.
-
-```bash
-sed 's/^.*at/(&)/' song.txt
-```
-
-Вы увидите:
-
-```console
-(this is the song that) never ends
-yes, it goes on and on, my friend
-some people started singing it
-(not knowing what) it was
-and they'll continue singing it forever
-just because...
-```
-
-На каждую группу поискового текста, отмеченную круглыми скобками, можно ссылаться с помощью экранированного ссылочного номера. Например, на первую группу круглых скобок можно ссылаться с помощью `\1`, на вторую - с помощью `\2` и так далее.
-
-1.21. Поменяйте местами первые два слова в каждой строке:
-
-```bash
-sed 's/\([a-zA-Z0-9][a-zA-Z0-9]*\) \([a-zA-Z0-9][a-zA-Z0-9]*\)/\2 \1/' song.txt
-```
-
-Вы увидите:
-
-```console
-is this the song that never ends
-yes, goes it on and on, my friend
-people some started singing it
-knowing not what it was
-they and'll continue singing it forever
-because just...
-```
-
-Как вы можете видеть, результаты не идеальны. Например, во второй строке пропускается первое слово, потому что в нем есть символ, которого нет в нашем наборе символов. Аналогичным образом, он рассматривал they'll как два слова в пятой строке.
-
-1.22. Улучшим регулярное выражение, чтобы оно было более точным:
-
-```bash
-sed 's/\([^ ][^ ]*\) \([^ ][^ ]*\)/\2 \1/' song.txt
-```
-
-Вы увидите:
-
-```console
-Output
-is this the song that never ends
-it yes, goes on and on, my friend
-people some started singing it
-knowing not what it was
-they'll and continue singing it forever
-because... just
-```
+## Цель работы
+Освоить практические навыки поиска информации в файлах и файловой системе Linux с использованием команд grep и find (с регулярными выражениями). Научиться применять регулярные выражения для решения типичных административных задач.
 
 ---
-2. Практическое применение утилиты grep.
 
-2.1 Скопируйте файл GPL-3 из каталога M07-text сборника практических заданий или создайте файл с помощью следующей команды:
+### 1. Базовое использование grep для анализа системных журналов
 
-```bash
-cat << 'EOF' > BSD
-Copyright (c) The Regents of the University of California.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-1. Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-1. Redistributions in binary form must reproduce the above copyright
-notice, this list of conditions and the following disclaimer in the
-documentation and/or other materials provided with the distribution.
-1. Neither the name of the University nor the names of its contributors
-may be used to endorse or promote products derived from this software
-without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
-OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
-HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
-LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
-OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
-SUCH DAMAGE.
-EOF
-```
-
-```bash
-curl -o GPL-3 https://www.gnu.org/licenses/gpl-3.0.txt
-```
-
-2.2. Выполните следующую команду, чтобы использовать **grep** для поиска каждой строки, содержащей слово GNU:
-
-```bash
-grep "GNU" GPL-3
-```
-
-![ALt](lab15/img/l07im01.png)
-
-2.3. Если вы хотите, чтобы grep игнорировал “регистр” вашего параметра поиска и выполнял поиск как в верхнем, так и в нижнем регистре, вы можете указать опцию **-i** или **--ignore-case**.
-
-Найдите каждый экземпляр слова лицензия (с прописными, строчными или смешанными) в том же файле, что и раньше, с помощью следующей команды:
-
-```bash
-grep -i "license" GPL-3
-```
-
-![Alt text](lab15/img/l07im02.png)
-
-2.4. Найдите каждую строку, которая не содержит слова **the** в лицензии BSD, с помощью следующей команды:
-
-```bash
-grep -v "the" BSD
-```
-
-![Alt text](lab15/img/l07im03.png)
-
-2.5. Часто бывает полезно знать номер строки, в которой происходят совпадения. Вы можете сделать это, используя опцию **-n** или **--номер строки**. Повторно запустите предыдущий пример с добавлением этого флага:
-
-```bash
-grep -vn "the" BSD
-```
-
-![Alt text](lab15/img/l07im04.png)
-
-
-2.6. Привязки - это специальные символы, которые указывают, где в строке должно произойти совпадение, чтобы оно было допустимым. Выполните следующую команду, чтобы выполнить поиск в файле GPL-3 и найти строки, где GNU встречается в самом начале строки
-
-```bash
-grep "^GNU" GPL-3
-```
-
-![Alt text](lab15/img/l07im05.png)
-
-2.7. Эта команда будет соответствовать каждой строке, заканчивающейся словом `and` в файле GPL-3:
-
-```bash
-grep "and$" GPL-3
-```
-
-![Alt text](lab15/img/l07im06.png)
-
-
-2.8. Чтобы сопоставить что-либо в файле GPL-3, содержащее два символа, а затем строку **cept**, вы должны использовать следующий шаблон:
-
-```bash
-grep "..cept" GPL-3
-```
-
-![Alt text](lab15/img/l07im07.png)
-
-
-2.9. Поместив группу символов в квадратные скобки `[` и `]`, вы можете указать, что символом в этой позиции может быть любой символ, найденный в группе квадратных скобок.
-
-Например, чтобы найти строки, содержащие too  или two, вам следует кратко указать эти варианты, используя следующий шаблон:
-
-```bash
-grep "t[wo]o" GPL-3
-```
-
-![Alt text](lab15/img/l07im08.png)
-
-2.10. Вы можете заставить шаблон соответствовать чему угодно, кроме символов в квадратных скобках, начав список символов в квадратных скобках с символа **^**. Этот пример похож на pattern .ode, но не будет соответствовать шаблону code:
-
-```bash
-grep "[^c]ode" GPL-3
-```
-
-![Alt text](lab15/img/l07im09.png)
-
-2.11. Если вы хотите найти каждую строку, начинающуюся с заглавной буквы, вы можете использовать следующий шаблон:
-
-```bash
-grep "^[A-Z]" GPL-3
-```
-
-![Alt text](lab15/img/l07im10.png)
-
-
-2.12. Чтобы найти каждую строку в файле GPL-3, содержащую открывающую и закрывающую круглые скобки, между которыми только буквы и одиночные пробелы, используйте следующее выражение:
-
-```bash
-grep "([A-Za-z ]*)" GPL-3
-```
-
-![Alt text](lab15/img/l07im11.png)
-
-
-2.13. Бывают случаи, когда вам потребуется выполнить **поиск буквальной точки** или **буквальной открывающей скобки**, особенно при работе с исходным кодом или файлами конфигурации. Поскольку эти символы имеют особое значение в регулярных выражениях, вам нужно “экранировать” эти символы, чтобы сообщить grep, что вы не хотите использовать их особое значение в данном случае.
-Вы **экранируете символы**, используя символ обратной косой черты `\` перед символом, который обычно имеет особое значение.
-
-Чтобы **найти любую строку**, начинающуюся с заглавной буквы и заканчивающуюся точкой, используйте следующее выражение, которое исключает конечную точку, чтобы она представляла буквальную точку вместо обычного значения “любой символ”.:
-
-```bash
-grep "^[A-Z].*\.$" GPL-3
-```
-
-![Alt text](lab15/img/l07im12.png)
-
-2.14. Чтобы указать чередование, используйте символ канала **`|`**. Они часто используются в рамках группировки в скобках, чтобы указать, что одна из двух или более возможностей должна рассматриваться как совпадающая.
-
-В приведенном ниже тексте вы найдете либо GPL, либо General Public License:
-```bash
-grep -E "(GPL|General Public License)" GPL-3
-```
-![Alt text](lab15/img/l07im13.png)
-
-Чередование позволяет выбирать между более чем двумя вариантами, добавляя дополнительные варианты в пределах группы выбора, разделенные дополнительными символами канала **`|`**.
-
-
-2.15. Подобно метасимволу **`*`**, который соответствовал предыдущему символу или набору символов ноль или более раз, в расширенных регулярных выражениях доступны другие метасимволы, которые определяют количество вхождений.
-
-Чтобы сопоставить символ ноль или один раз, вы можете использовать символ **`?`**. Это делает символ или наборы символов, которые были раньше, по сути, необязательными.
-
-2.16.  Следующая  команда ищет copyright и right, помещая copy в необязательную группу:
-
-```bash
-grep -E "(copy)?right" GPL-3
-```
-![Alt text](lab15/img/l07im14.png)
-
-Символ **`+`** соответствует выражению один или несколько раз. Это почти как мета-символ **`*`**, но с символом **`+`** выражение должно совпадать хотя бы один раз. Следующее выражение соответствует строке free плюс один или несколько символов, которые не являются пробелами:
-
-```bash
-grep -E "free[^[:space:]]+" GPL-3
-```
-
-![Alt text](lab15/img/l07im15.png)
-
-2.17. Чтобы указать, сколько раз повторяется совпадение, используйте символы фигурной скобки **`{`** и **`}`**. Эти символы позволяют указать точное число, диапазон или верхнюю или нижнюю границы количества совпадений выражения.
-
-2.18. Используйте следующее выражение, чтобы найти все строки в файле GPL-3, содержащие тройные гласные:
-
-```bash
-grep -E "[AEIOUaeiou]{3}" GPL-3
-```
-
-![Alt text](lab15/img/l07im16.png)
-
-2.19. Чтобы найти любые слова, содержащие от 16 до 20 символов, используйте следующее выражение:
-
-```bash
-grep -E "[[:alpha:]]{16,20}" GPL-3
-```
-
-![Alt text](lab15/img/l07im17.png)
-
----
-3. С помощью расширенного регулярного выражения найдите в текущем каталоге все файлы, не содержащие стандартного суффикса (например, имена файлов, не заканчивающиеся на **.txt** или **.c**)?
-```sh
-find . -type f -regextype egrep -not -regex '.*\.[[:alnum:]]{1,}$'
-```
-
----
-4. Команда `last` выводит список последних вошедших в систему пользователей, включая их исходные IP-адреса. 
-
-4.1 Используйте команду `egrep` для фильтрации вывода `last`, показывая только вхождения IPv4-адреса и отбрасывая всю дополнительную информацию в соответствующей строке?
+1.1 Поиск ошибок в системном журнале
+Вам необходимо найти все записи об ошибках в системном журнале. Используйте команду grep для поиска строк, содержащих слово "error" в файле /var/log/messages (или /var/log/syslog в системах на базе Debian/Ubuntu).
 
 ```sh
-last -i | egrep -o '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'
+sudo grep "error" /var/log/messages
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep "error" /var/log/messages
+Jan 15 10:23:45 lab kernel: ACPI Error: Method parse/execution failed
+Jan 15 14:32:11 lab systemd: Failed with error code 1
+Jan 16 08:15:22 lab NetworkManager: error: connection activation failed
+```
+
+1.2 Поиск с игнорированием регистра
+Найдите все записи, содержащие слово "failed" в любом регистре (Failed, FAILED, failed) в журнале аутентификации.
+
+```sh
+sudo grep -i "failed" /var/log/secure
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -i "failed" /var/log/secure
+Jan 15 09:12:34 lab sshd[1234]: Failed password for root from 192.168.1.100
+Jan 15 09:12:38 lab sshd[1234]: FAILED LOGIN attempt for user admin
+Jan 16 11:23:45 lab sudo: user1 : command failed ; TTY=pts/0
+```
+
+1.3 Подсчет количества совпадений
+Подсчитайте, сколько раз встречаются записи о SSH-подключениях в журнале.
+
+```sh
+sudo grep -c "sshd" /var/log/secure
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -c "sshd" /var/log/secure
+47
 ```
 
 ---
-4.  Создайте HTML-файл test.html со следующим содержимым
-```html
-<html>
-    <head>
-        <title>News Site</title>
-    </head>
-        <body>
-            <h1>Headline</h1>
-            <p>Information of interest.</p>
-        </body>
-</html>
-```
 
-4.1 Используйте `sed` и удалите все теги из HTML-документа, сохранив только отображаемый текст.
+### 2. Использование grep с контекстом вывода
 
-Выражение `s/<[^>]*>//g` заменит любое содержимое, заключенное в `<>`, на пустую строку.
+2.1 Вывод строк с контекстом после совпадения
+Найдите записи о перезагрузке системы и выведите 3 строки после каждого совпадения для анализа причин.
+
 ```sh
-cat test.html| sed "s/<[^>]*>//g"
+sudo grep -A 3 "reboot" /var/log/messages
 ```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -A 3 "reboot" /var/log/messages
+Jan 14 15:30:12 lab systemd: System is rebooting
+Jan 14 15:30:13 lab kernel: Restarting system
+Jan 14 15:30:45 lab kernel: Linux version 5.14.0
+Jan 14 15:30:46 lab systemd: Starting system initialization
+```
+
+2.2 Вывод строк с контекстом до и после совпадения
+Найдите записи об ошибках диска с контекстом в 2 строки до и после для понимания последовательности событий.
+
+```sh
+sudo grep -B 2 -A 2 "disk error" /var/log/messages
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -B 2 -A 2 "disk error" /var/log/messages
+Jan 15 10:22:43 lab kernel: ata1: SATA link up
+Jan 15 10:22:44 lab kernel: ata1.00: configured for UDMA/133
+Jan 15 10:22:45 lab kernel: ata1: disk error detected
+Jan 15 10:22:46 lab kernel: ata1: exception Emask 0x0
+Jan 15 10:22:47 lab kernel: ata1: attempting recovery
+```
+
+---
+
+### 3. Grep с Bracket Expressions (классы символов)
+
+3.1 Поиск IP-адресов в журнале
+Найдите все строки, содержащие IP-адреса, используя выражение для поиска цифр.
+
+```sh
+sudo grep -E "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" /var/log/secure
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -E "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" /var/log/secure
+Jan 15 09:12:34 lab sshd[1234]: Failed password from 192.168.1.100 port 52341
+Jan 15 10:45:22 lab sshd[1567]: Accepted publickey from 10.0.0.50 port 44219
+Jan 16 08:30:11 lab sshd[2341]: Connection from 172.16.0.25 port 33891
+```
+
+3.2 Поиск строк, начинающихся с даты
+Найдите все строки в журнале, которые начинаются с названия месяца (Jan, Feb, Mar и т.д.).
+
+```sh
+sudo grep "^[A-Z][a-z][a-z]" /var/log/messages | head -5
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep "^[A-Z][a-z][a-z]" /var/log/messages | head -5
+Jan 15 10:23:45 lab kernel: ACPI Error detected
+Jan 15 14:32:11 lab systemd: Starting service
+Feb 01 08:15:22 lab NetworkManager: connection activated
+Feb 01 09:30:45 lab chronyd: System clock synchronized
+Feb 02 07:12:33 lab systemd-logind: New session started
+```
+
+3.3 Поиск строк с буквами верхнего регистра
+Найдите строки, содержащие слова только из заглавных букв (обычно это уровни логирования: ERROR, WARNING, INFO).
+
+```sh
+sudo grep -E "\b[A-Z]{3,}\b" /var/log/messages | head -5
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -E "\b[A-Z]{3,}\b" /var/log/messages | head -5
+Jan 15 10:23:45 lab kernel: ERROR: Device not found
+Jan 15 11:45:12 lab systemd: WARNING: Service timeout
+Jan 16 08:22:33 lab kernel: INFO: Task completed successfully
+Jan 16 09:15:44 lab NetworkManager: DEBUG: Connection state changed
+Jan 16 10:30:22 lab sshd: NOTICE: User logged in
+```
+
+---
+
+### 4. Grep с квантификаторами
+
+4.1 Поиск неудачных попыток входа с использованием квантификаторов
+Найдите записи о неудачных попытках входа, где пароль был введен неверно несколько раз подряд.
+
+```sh
+sudo grep -E "Failed password.*[0-9]+ times" /var/log/secure
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -E "Failed password.*[0-9]+ times" /var/log/secure
+Jan 15 09:15:45 lab sshd: Failed password for invalid user admin 3 times
+Jan 16 10:22:33 lab sshd: Failed password for root 5 times
+```
+
+4.2 Поиск строк с повторяющимися словами
+Найдите строки, где слово "error" или "fail" встречается несколько раз.
+
+```sh
+sudo grep -E "(error|fail).*(error|fail)" /var/log/messages
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -E "(error|fail).*(error|fail)" /var/log/messages
+Jan 15 12:34:56 lab kernel: error reading disk, operation failed
+Jan 16 08:45:23 lab systemd: service start failed: error code 127
+Jan 16 11:22:11 lab app: connection error, retry failed
+```
+
+4.3 Поиск MAC-адресов
+Найдите все MAC-адреса в системных журналах, используя квантификаторы для точного совпадения.
+
+```sh
+sudo grep -E "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}" /var/log/messages
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -E "([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}" /var/log/messages
+Jan 15 08:30:12 lab NetworkManager: device (eth0), MAC: 52:54:00:12:34:56
+Jan 16 09:15:44 lab kernel: eth1: link up, MAC address: aa:bb:cc:dd:ee:ff
+Jan 16 10:45:22 lab dhclient: DHCPREQUEST on eth0 to 192.168.1.1 (00:11:22:33:44:55)
+```
+
+---
+
+### 5. Комбинирование grep с другими командами
+
+5.1 Поиск и сортировка уникальных IP-адресов
+Найдите все уникальные IP-адреса, которые пытались подключиться по SSH, и отсортируйте их.
+
+```sh
+sudo grep "Failed password" /var/log/secure | grep -oE "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" | sort -u
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep "Failed password" /var/log/secure | grep -oE "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" | sort -u
+10.0.0.15
+172.16.1.100
+192.168.1.50
+192.168.1.100
+203.0.113.45
+```
+
+5.2 Подсчет количества ошибок по типам
+Найдите и подсчитайте количество различных типов ошибок в журнале.
+
+```sh
+sudo grep -i "error" /var/log/messages | awk '{print $5}' | sort | uniq -c | sort -rn | head -5
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep -i "error" /var/log/messages | awk '{print $5}' | sort | uniq -c | sort -rn | head -5
+     45 kernel:
+     23 systemd:
+     18 NetworkManager:
+     12 sshd:
+      8 chronyd:
+```
+
+---
+
+### 6. Базовое использование команды find
+
+6.1 Поиск всех конфигурационных файлов
+Найдите все файлы с расширением .conf в каталоге /etc.
+
+```sh
+sudo find /etc -name "*.conf"
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /etc -name "*.conf"
+/etc/resolv.conf
+/etc/nsswitch.conf
+/etc/yum.conf
+/etc/ssh/sshd_config
+/etc/systemd/system.conf
+/etc/chrony.conf
+```
+
+6.2 Поиск файлов по размеру
+Найдите все лог-файлы в /var/log размером больше 10 МБ, которые можно архивировать.
+
+```sh
+sudo find /var/log -type f -size +10M
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /var/log -type f -size +10M
+/var/log/messages
+/var/log/secure
+/var/log/audit/audit.log
+/var/log/journal/a1b2c3d4/system.journal
+```
+
+6.3 Поиск файлов, измененных за последние 24 часа
+Найдите все файлы в /var/log, которые были изменены за последние сутки.
+
+```sh
+sudo find /var/log -type f -mtime -1
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /var/log -type f -mtime -1
+/var/log/messages
+/var/log/secure
+/var/log/cron
+/var/log/maillog
+/var/log/boot.log
+```
+
+---
+
+### 7. Find с регулярными выражениями
+
+7.1 Поиск файлов с использованием регулярных выражений
+Найдите все файлы в /etc, имена которых начинаются с "host" и заканчиваются на ".conf".
+
+```sh
+sudo find /etc -type f -regex ".*/host.*\.conf"
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /etc -type f -regex ".*/host.*\.conf"
+/etc/host.conf
+/etc/hosts.conf
+/etc/hostname.conf
+```
+
+7.2 Поиск лог-файлов с датой в имени
+Найдите все лог-файлы, в названии которых содержится дата в формате YYYYMMDD.
+
+```sh
+sudo find /var/log -type f -regex ".*[0-9]{8}.*\.log"
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /var/log -type f -regex ".*[0-9]{8}.*\.log"
+/var/log/messages-20260115.log
+/var/log/secure-20260120.log
+/var/log/maillog-20260125.log
+/var/log/audit/audit-20260128.log
+```
+
+7.3 Поиск конфигурационных файлов с числами в названии
+Найдите конфигурационные файлы в /etc, содержащие цифры в имени файла.
+
+```sh
+sudo find /etc -type f -regex ".*/[a-z]*[0-9]+[a-z]*\.conf"
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /etc -type f -regex ".*/[a-z]*[0-9]+[a-z]*\.conf"
+/etc/yum.repos.d/Rocky-8.conf
+/etc/audit/audit-1.conf
+/etc/security/limits.d/20-nproc.conf
+/etc/rsyslog.d/50-default.conf
+```
+
+---
+
+### 8. Find с выполнением команд
+
+8.1 Поиск и удаление старых лог-файлов
+Найдите все файлы с расширением .log в /tmp, которые старше 7 дней, и выведите их список (без удаления для безопасности).
+
+```sh
+sudo find /tmp -name "*.log" -type f -mtime +7 -ls
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /tmp -name "*.log" -type f -mtime +7 -ls
+1234567   8 -rw-r--r--   1 root   root   5432 Jan 10 10:23 /tmp/old_app.log
+1234568  16 -rw-r--r--   1 student student 12456 Jan 08 15:45 /tmp/test.log
+1234569   4 -rw-------   1 apache apache  2048 Jan 05 08:30 /tmp/error.log
+```
+
+8.2 Поиск и изменение прав доступа
+Найдите все файлы .sh в домашнем каталоге и выведите их текущие права доступа.
+
+```sh
+find ~/ -name "*.sh" -type f -exec ls -lh {} \;
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ find ~/ -name "*.sh" -type f -exec ls -lh {} \;
+-rw-r--r-- 1 student student 1.2K Jan 15 10:30 /home/student/backup.sh
+-rwxr-xr-x 1 student student 2.3K Jan 20 14:15 /home/student/scripts/deploy.sh
+-rw-r--r-- 1 student student  856 Jan 25 09:45 /home/student/tools/monitor.sh
+```
+
+8.3 Поиск пустых файлов и каталогов
+Найдите все пустые файлы в домашнем каталоге пользователя.
+
+```sh
+find ~/ -type f -empty
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ find ~/ -type f -empty
+/home/student/.cache/placeholder.txt
+/home/student/temp/empty.log
+/home/student/Downloads/readme.txt
+```
+
+---
+
+### 9. Комбинирование find и grep
+
+9.1 Поиск конфигурационных файлов, содержащих определенные настройки
+Найдите все конфигурационные файлы в /etc, которые содержат строки с настройками IPv4.
+
+```sh
+sudo find /etc -name "*.conf" -type f -exec grep -l "ipv4" {} \;
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /etc -name "*.conf" -type f -exec grep -l "ipv4" {} \;
+/etc/sysctl.conf
+/etc/ssh/sshd_config
+/etc/NetworkManager/NetworkManager.conf
+/etc/firewalld/firewalld.conf
+```
+
+9.2 Поиск скриптов с конкретными командами
+Найдите все shell-скрипты, содержащие команду systemctl.
+
+```sh
+find /usr/local/bin /home -name "*.sh" -type f 2>/dev/null -exec grep -l "systemctl" {} \;
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ find /usr/local/bin /home -name "*.sh" -type f 2>/dev/null -exec grep -l "systemctl" {} \;
+/usr/local/bin/service-manager.sh
+/home/student/scripts/restart-services.sh
+/home/student/automation/check-status.sh
+```
+
+9.3 Поиск логов, содержащих ошибки, за последнюю неделю
+Найдите все лог-файлы, измененные за последние 7 дней, которые содержат слово "error".
+
+```sh
+sudo find /var/log -name "*.log" -type f -mtime -7 -exec grep -l "error" {} \;
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /var/log -name "*.log" -type f -mtime -7 -exec grep -l "error" {} \;
+/var/log/messages.log
+/var/log/httpd/error.log
+/var/log/mysql/error.log
+/var/log/application.log
+```
+
+---
+
+### 10. Расширенные сценарии использования
+
+10.1 Анализ попыток несанкционированного доступа
+Найдите все IP-адреса, с которых было более 5 неудачных попыток входа по SSH.
+
+```sh
+sudo grep "Failed password" /var/log/secure | grep -oE "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" | sort | uniq -c | sort -rn | awk '$1 > 5 {print $2, "("$1" attempts)"}'
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo grep "Failed password" /var/log/secure | grep -oE "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" | sort | uniq -c | sort -rn | awk '$1 > 5 {print $2, "("$1" attempts)"}'
+192.168.1.100 (15 attempts)
+203.0.113.45 (12 attempts)
+10.0.0.15 (8 attempts)
+172.16.1.50 (6 attempts)
+```
+
+10.2 Поиск больших файлов для освобождения места
+Найдите топ-10 самых больших файлов в системе (исключая /proc, /sys, /dev).
+
+```sh
+sudo find / -type f -not -path "/proc/*" -not -path "/sys/*" -not -path "/dev/*" -printf "%s %p\n" 2>/dev/null | sort -rn | head -10 | awk '{size=$1/1024/1024; printf "%.2f MB\t%s\n", size, $2}'
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find / -type f -not -path "/proc/*" -not -path "/sys/*" -not -path "/dev/*" -printf "%s %p\n" 2>/dev/null | sort -rn | head -10 | awk '{size=$1/1024/1024; printf "%.2f MB\t%s\n", size, $2}'
+1024.50 MB      /var/log/journal/system.journal
+856.23 MB       /var/lib/mysql/ibdata1
+512.00 MB       /var/log/audit/audit.log
+345.67 MB       /home/student/backup.tar.gz
+256.89 MB       /var/cache/yum/packages/kernel.rpm
+198.45 MB       /var/log/messages
+156.78 MB       /opt/application/app.jar
+```
+
+10.3 Поиск конфигурационных файлов с устаревшими настройками
+Найдите все конфигурационные файлы, которые не изменялись более года (могут содержать устаревшие настройки).
+
+```sh
+sudo find /etc -name "*.conf" -type f -mtime +365 -ls
+```
+
+Ожидаемый вывод терминала:
+```sh
+[student@lab ~]$ sudo find /etc -name "*.conf" -type f -mtime +365 -ls
+1234567  4 -rw-r--r--  1 root root  2048 Jan 15 2024 /etc/legacy-app.conf
+1234568  8 -rw-r--r--  1 root root  4096 Mar 20 2023 /etc/old-service.conf
+1234569  4 -rw-------  1 root root  1024 Jun 10 2023 /etc/deprecated.conf
+```
+
+---
+
+### Контрольные вопросы
+
+1. В чем разница между использованием grep с ключом -E и без него?
+2. Как найти файлы, которые были изменены между 7 и 14 днями назад, используя find?
+3. Объясните разницу между -name и -regex в команде find.
+4. Какие символы нужно экранировать при использовании регулярных выражений в grep?
+5. Как можно оптимизировать поиск больших файлов, если известно, что они находятся в определенном каталоге?
+6. Почему важно использовать sudo при работе с системными журналами в /var/log?
+
+---
+
+### Практическое задание для самостоятельной работы
+
+Создайте bash-скрипт, который:
+1. Находит все IP-адреса с неудачными попытками входа за сегодня
+2. Подсчитывает количество попыток для каждого IP
+3. Если количество попыток больше 10, добавляет IP в файл /tmp/blocked_ips.txt
+4. Выводит отчет в формате: "IP: количество_попыток"
+
+---
+
+### Заключение
+
+В данной практической работе вы изучили:
+- Основы работы с grep для анализа системных журналов
+- Использование регулярных выражений и квантификаторов в grep
+- Применение команды find для поиска файлов по различным критериям
+- Комбинирование grep и find для решения сложных административных задач
+- Практические сценарии, встречающиеся в повседневной работе системного администратора
+
+Эти навыки являются фундаментальными для эффективного администрирования Linux-систем и позволят вам быстро находить необходимую информацию в большом количестве данных.
 
 ---
 
