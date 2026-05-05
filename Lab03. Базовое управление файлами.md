@@ -245,7 +245,7 @@ drwxrwxr-x. 2 student student  6 Jan 30 10:30 nginx
 -rw-rw-r--. 1 student student  0 Jan 30 10:16 ssl.conf
 ```
 
-### 4.3 Переименование каталога проекта
+4.3 Переименование каталога проекта
 Переименуйте каталог `webapp_backup` в `webapp_2026-01-30` для архивирования версии.
 
 ```sh
