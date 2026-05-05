@@ -60,6 +60,13 @@ stat app.log | grep Modify
 touch app.log
 stat app.log | grep Modify
 ```
+или
+
+```sh
+stat app.log | grep Изменён
+touch app.log
+stat app.log | grep Изменён
+```
 
 Ожидаемый вывод терминала:
 
