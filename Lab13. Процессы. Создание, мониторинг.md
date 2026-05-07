@@ -15,6 +15,13 @@
 
 ### 1. Поиск PID процессов
 
+Предварительно запустите веб-сервер Apache HTTPD, если он еще не запущен:
+
+```sh
+sudo dnf install httpd -y # для RHEL/CentOS
+sudo systemctl enable --now httpd
+```
+
 1.1 Узнайте PID всех процессов, порожденных веб-сервером Apache HTTPD (**httpd**), с помощью двух различных команд:
 
 ```sh

@@ -58,6 +58,15 @@ pgrep tail
 
 3.3 Отобразите параметры планирования процесса **ID_Шаг_3.2** 
 
+Утилиту `schedtool` можно установить с помощью менеджера пакетов вашей системы, например, `sudo apt install schedtool` для Debian/Ubuntu. В AlmaLinux/RHEL/CentOS можно собрать `schedtool` из исходного кода, доступного на [GitHub](https://github.com/stridsson/schedtool):
+
+```sh
+sudo -i
+git clone https://github.com/stridsson/schedtool
+make
+make install
+```
+
 ```sh
 schedtool ID_Шаг_3.2
 ```
