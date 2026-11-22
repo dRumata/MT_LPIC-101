@@ -282,7 +282,7 @@ No modify flag set, skipping filesystem flush and exiting.
 ```sh
 sudo umount /dev/sdb1
 sudo xfs_repair /dev/sdb1
-sudo mount /dev/sdb1 /mnt/data
+sudo mount /dev/sdb1
 ```
 
 Ожидаемый вывод терминала:
@@ -311,7 +311,7 @@ Phase 6 - check inode connectivity...
         - moving disconnected inodes to lost+found ...
 Phase 7 - verify and correct link counts...
 done
-[student@almalinux ~]$ sudo mount /dev/sdb1 /mnt/data
+[student@almalinux ~]$ sudo mount /dev/sdb1
 ```
 
 4.3 Принудительная проверка с очисткой журнала
@@ -455,7 +455,7 @@ sudo xfs_repair /dev/sdb1 2>&1 | tee -a /tmp/xfs_check_$(date +%F_%T).log
 # 4) Если журнал повреждён и обычный ремонт не помогает, использовать -L (крайняя мера)
 # sudo xfs_repair -L /dev/sdb1
 
-# 5) Смонтировать и проверить содержимое
+# 5) Смонтировать и проверить содержимое (каталог /mnt/data должен быть предварительно создан)
 sudo mount /dev/sdb1 /mnt/data
 ls -la /mnt/data | head
 ```
