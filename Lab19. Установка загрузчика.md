@@ -7,6 +7,28 @@
 ### Цель работы
 Изучить настройку загрузчика (GRUB 2): настраивать таймаут и пользовательские записи меню, использовать UUID при конфигурации загрузки, обновлять конфигурацию загрузчика и проверять соответствие разделов и точек монтирования.
 
+> Примечание:
+> если у вас не отбражается меню загрузчика, значит вам необходимо отключить `menu_auto_hide`
+```sh
+sudo grub2-editenv list
+sudo grub2-editenv - unset menu_auto_hide
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+```
+Пример вывода терминала:
+```sh
+student@lab:~$ sudo grub2-editenv list
+...
+saved_entry=8f2023cccc9f4d809db809c9dae5fc79-6.12.0-264.16.1.el10_3.x86_64
+menu_auto_hide=1
+boot_success=1
+boot_indeterminate=0
+
+student@lab:~$ sudo grub2-editenv - unset menu_auto_hide
+student@lab:~$ sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+Generating grub configuration file ...
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+```
 ---
 ### Практические задания
 
